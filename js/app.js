@@ -1327,7 +1327,8 @@ const App = {
       .trim()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")    // acentos
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/\bburguer\b/g, 'burger');
   },
 
   getBaseProductName(name) {
@@ -1377,11 +1378,67 @@ const App = {
       'sand. paleta y queso': '2506',
       'sand. paleta y queso (planta)': '2506',
       'sand paleta y queso (planta)': '2506',
-      'sand. paleta/queso (planta)': '2506'
+      'sand. paleta/queso (planta)': '2506',
+
+      // Dibu (22474)
+      'sandw. burguer dibu': '22474',
+      'sandw. burger dibu': '22474',
+      'sandw burguer dibu': '22474',
+      'sandw burger dibu': '22474',
+      'sandwich burguer dibu': '22474',
+      'sandwich burger dibu': '22474',
+      'sand burguer dibu': '22474',
+      'sand burger dibu': '22474',
+      'burguer dibu': '22474',
+      'burger dibu': '22474',
+      'dibu': '22474',
+
+      // Mc Fernandez (22602)
+      'sandw. burger mc fernandez': '22602',
+      'sandw. burguer mc fernandez': '22602',
+      'sandw burger mc fernandez': '22602',
+      'sandw burguer mc fernandez': '22602',
+      'sandwich burger mc fernandez': '22602',
+      'sandwich burguer mc fernandez': '22602',
+      'sand burger mc fernandez': '22602',
+      'sand burguer mc fernandez': '22602',
+      'burger mc fernandez': '22602',
+      'burguer mc fernandez': '22602',
+      'mc fernandez': '22602',
+      'fernandez': '22602',
+
+      // Mc Alvarez (22603)
+      'sandw. burger mc alvarez': '22603',
+      'sandw. burguer mc alvarez': '22603',
+      'burger mc alvarez': '22603',
+      'burguer mc alvarez': '22603',
+      'mc alvarez': '22603',
+
+      // McAllister (22590)
+      'sandw. burger mcallister': '22590',
+      'sandw. burguer mcallister': '22590',
+      'burger mcallister': '22590',
+      'burguer mcallister': '22590',
+      'mcallister': '22590',
+
+      // G.O.A.T. (22626)
+      'sandw. burger g.o.a.t.': '22626',
+      'sandw. burguer g.o.a.t.': '22626',
+      'burger goat': '22626',
+      'burguer goat': '22626',
+      'goat': '22626'
     };
     if (KNOWN_ALIASES[norm]) {
       const byAliasCode = products.find(p => p.code === KNOWN_ALIASES[norm]);
       if (byAliasCode) return byAliasCode;
+    }
+
+    // 0.1. Coincidencia directa por código numérico entre paréntesis o corchetes en cualquier parte del texto: ej "(22474)" o "[22602]"
+    const anyParenCode = cleanRaw.match(/(?:\[|\()(\d{4,6})(?:\]|\))/);
+    if (anyParenCode) {
+      const code = anyParenCode[1];
+      const byCode = products.find(p => p.code === code);
+      if (byCode) return byCode;
     }
 
     // 1. Coincidencia directa por código numérico (ej: "22653")

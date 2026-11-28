@@ -897,11 +897,11 @@ const INITIAL_DATA = {
     {
         "sector": "catering",
         "id": "p_078",
-        "code":  "22617",
-        "name":  "SANDW. BURGER MC ALVAREZ (2 M.CARNE, BBK ESPECIADA, MERM CEB PANC, CHED, REP, TOM)GRANEL - PAN Y PAPEL X SALIDA",
+        "code":  "22474",
+        "name":  "SANDW. BURGUER DIBU (AGREGAR GUARN) (2H, ADEREZO PALTA, QUESO, HUE REV) (22474)",
         "recipe":  [
                        {
-                           "breadId":  "b_brioche",
+                           "breadId":  "b_papa",
                            "qty":  1
                        }
                    ]
@@ -909,8 +909,8 @@ const INITIAL_DATA = {
     {
         "sector": "catering",
         "id": "p_079",
-        "code":  "22618",
-        "name":  "SANDW. BURGER MCALLISTER (2H, BBK AHUM, CHED, CEB CRISP, JAM AGRID ) GRANEL - PAN, PAPEL X SALIDA",
+        "code":  "22602",
+        "name":  "SANDW. BURGER MC FERNANDEZ (1 M.POLLO, SSA RANCH, CHED, REP, TOM - PAN BRIOCHE) (22602)",
         "recipe":  [
                        {
                            "breadId":  "b_brioche",
@@ -1563,6 +1563,9 @@ class Store {
     };
 
     (dataObj.products || []).forEach(p => {
+      if (p.name) {
+        p.name = p.name.trim();
+      }
       const code = String(p.code || '').trim();
       if (salidaCodes.has(code) || salidaIds.has(p.id)) {
         p.sector = 'salida';
