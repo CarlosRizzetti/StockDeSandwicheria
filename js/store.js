@@ -1,9 +1,12 @@
-/**
+﻿/**
  * store.js - Gestion de estado y persistencia en LocalStorage
  * Aplicacion de Control de Stock de Panes - Sandwicheria & Gastro
  */
 
 const STORAGE_KEY = 'stock_panes_app_v4';
+
+// Sectores disponibles para productos del catalogo
+const SECTORS = ['catering', 'salida', 'ambos'];
 
 // Base de datos de catalogo oficial del usuario
 const INITIAL_DATA = {
@@ -23,7 +26,8 @@ const INITIAL_DATA = {
   ],
   products: [
     {
-        "id":  "p_001",
+        "sector": "catering",
+        "id": "p_001",
         "code":  "22653",
         "name":  "BAGEL JQ x 1 (TERMOSELLADO)",
         "recipe":  [
@@ -34,7 +38,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_002",
+        "sector": "catering",
+        "id": "p_002",
         "code":  "22536",
         "name":  "CIABATTA COMPLETA X 1",
         "recipe":  [
@@ -45,7 +50,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_003",
+        "sector": "catering",
+        "id": "p_003",
         "code":  "22532",
         "name":  "CIABATTA, CAJA Y PAPEL SULFITO PARA MILABOX Y SANDW GOURMET (GRANEL)",
         "recipe":  [
@@ -56,7 +62,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_004",
+        "sector": "catering",
+        "id": "p_004",
         "code":  "22272",
         "name":  "Combo Sandw. 1/4 de Libra Food (2H, 2cheddar, Pep, Ceb desh, Ket Mayo +Papas rustic) (Pote…) (R-)",
         "recipe":  [
@@ -67,7 +74,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_005",
+        "sector": "catering",
+        "id": "p_005",
         "code":  "22271",
         "name":  "Combo Sandw. Big Max Food (2H, aderezo BM, 2cheddar, Pep, Lech, Ceb desh, +Papas rustic) (Pote…) (R-)",
         "recipe":  [
@@ -78,7 +86,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_006",
+        "sector": "catering",
+        "id": "p_006",
         "code":  "22340",
         "name":  "Combo Sandw. Mac Soja Veggie Food c/Zan rustico (1 Mila Soja, 2 cheddar, Dip Zan, Lech, Tom, Ceb, Ket Mayo +ZAN rustic) (pSdiv)",
         "recipe":  [
@@ -89,7 +98,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_007",
+        "sector": "catering",
+        "id": "p_007",
         "code":  "22273",
         "name":  "Combo Sandw. Max Deluxe Chicken Food (1 ¨Pech apanada, 2 cheddar, Lech, Tom, Ceb, Ket Mayo +Papas rustic) (pSdiv) (R-)",
         "recipe":  [
@@ -100,7 +110,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_008",
+        "sector": "catering",
+        "id": "p_008",
         "code":  "22274",
         "name":  "COMBO SANDW. MC POLLO FOOD (1MEDALLÓN, 1CHEDDAR, L PEP CEB DESH. KET MAYO, PAPAS RUST)",
         "recipe":  [
@@ -111,7 +122,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_009",
+        "sector": "catering",
+        "id": "p_009",
         "code":  "22280",
         "name":  "COMBO SANDW. MC TASTY FOOD (2H, ADEREZO TASTY, 2CHEDDAR, CEB CAR, LT, CEB, PAPAS RUST)",
         "recipe":  [
@@ -122,7 +134,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_010",
+        "sector": "catering",
+        "id": "p_010",
         "code":  "22275",
         "name":  "COMBO SANDW. MC VEGGIE FOOD (1 MILA SOJA, 2 CHEDDAR, DIP ZAN, L T CEB, KET MAYO, BAT RUST (PSDIV)",
         "recipe":  [
@@ -133,7 +146,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_011",
+        "sector": "catering",
+        "id": "p_011",
         "code":  "22643",
         "name":  "CROISSANT DE JAMON Y QUESO TERMOSELLADO",
         "recipe":  [
@@ -144,7 +158,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_012",
+        "sector": "catering",
+        "id": "p_012",
         "code":  "13034",
         "name":  "mila box",
         "recipe":  [
@@ -155,7 +170,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_013",
+        "sector": "catering",
+        "id": "p_013",
         "code":  "22359",
         "name":  "MILA BOX - GRANEL (Sandw Mila + papas) (agregar 22293) (Tasty, hue rev, LT + Papas rustic +caja)",
         "recipe":  [
@@ -166,7 +182,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_014",
+        "sector": "catering",
+        "id": "p_014",
         "code":  "22358",
         "name":  "MILA BOX - SAP (Sandw Mila+Papas) (agregar 22293) ( Tasty, hue rev, LT + Papas rustic +P Sdiv)",
         "recipe":  [
@@ -178,7 +195,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_016",
+        "sector": "catering",
+        "id": "p_016",
         "code":  "22360",
         "name":  "PAN, CAJA Y PAPEL SULFITO PARA MILABOX Y SANDW GOURMET (GRANEL) - EVENTO",
         "recipe":  [
@@ -189,7 +207,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_017",
+        "sector": "salida",
+        "id": "p_017",
         "code":  "18835",
         "name":  "PEBETE DOBLE COMBINADO MORTADELA (PIRELLI)",
         "recipe":  [
@@ -200,7 +219,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_018",
+        "sector": "salida",
+        "id": "p_018",
         "code":  "18834",
         "name":  "PEBETE DOBLE COMBINADO SALAME (PIRELLI)",
         "recipe":  [
@@ -211,7 +231,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_019",
+        "sector": "catering",
+        "id": "p_019",
         "code":  "18833",
         "name":  "PEBETE SIMPLE MORTADELA (PIRELLI)",
         "recipe":  [
@@ -222,7 +243,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_020",
+        "sector": "salida",
+        "id": "p_020",
         "code":  "18832",
         "name":  "PEBETE SIMPLE SALAME (PIRELLI)",
         "recipe":  [
@@ -233,9 +255,10 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_021",
+        "sector": "salida",
+        "id": "p_021",
         "code":  "11660",
-        "name":  "PEBTE DOBLE DE JAMON Y QUESO",
+        "name":  "PEBETE DOBLE DE PALETA Y QUESO (PLANTA)",
         "recipe":  [
                        {
                            "breadId":  "b_pebete",
@@ -244,7 +267,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_022",
+        "sector": "catering",
+        "id": "p_022",
         "code":  "20594",
         "name":  "SAND BIG FOOD (2H JQT PEP)(105 RECT)",
         "recipe":  [
@@ -255,7 +279,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_023",
+        "sector": "catering",
+        "id": "p_023",
         "code":  "22572",
         "name":  "SAND COMBINADO DOBLE (MELI) TERMOSELLADO",
         "recipe":  [
@@ -266,7 +291,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_024",
+        "sector": "catering",
+        "id": "p_024",
         "code":  "22645",
         "name":  "SAND DE HAMBURGUESA DE QUINOA Y BROCOLI LTQ (TERMOSELLADO)(MELI)",
         "recipe":  [
@@ -277,7 +303,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_025",
+        "sector": "salida",
+        "id": "p_025",
         "code":  "16478",
         "name":  "SAND DE MIGA X 5 UNIDADES",
         "recipe":  [
@@ -288,7 +315,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_026",
+        "sector": "catering",
+        "id": "p_026",
         "code":  "22647",
         "name":  "SAND DE MILANESA DE SOJA LTQ (TERMOSELLADO)(MELI)",
         "recipe":  [
@@ -299,7 +327,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_027",
+        "sector": "catering",
+        "id": "p_027",
         "code":  "20050",
         "name":  "SAND. BIG FOOD (2H JQLT P105 RECT)(LECH PROCESADA)",
         "recipe":  [
@@ -310,7 +339,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_028",
+        "sector": "catering",
+        "id": "p_028",
         "code":  "22546",
         "name":  "SAND. CIABATTA DE VEGETALES GRILLADOS",
         "recipe":  [
@@ -321,7 +351,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_029",
+        "sector": "catering",
+        "id": "p_029",
         "code":  "20047",
         "name":  "SAND. CROISSANT (LECH PROCESADA)(COMPLETO) (P/U) CATERING EX 11494",
         "recipe":  [
@@ -332,7 +363,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_030",
+        "sector": "catering",
+        "id": "p_030",
         "code":  "22544",
         "name":  "SAND. MAC CHEESE CHICKEN (TERMOSELLADO)(MELI)",
         "recipe":  [
@@ -343,7 +375,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_031",
+        "sector": "catering",
+        "id": "p_031",
         "code":  "22543",
         "name":  "SAND. MAC CHEESE DOBLE",
         "recipe":  [
@@ -354,9 +387,10 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_032",
+        "sector": "salida",
+        "id": "p_032",
         "code":  "2507",
-        "name":  "SAND. MIGA X 3",
+        "name":  "SAND. MIGA (3 UNIDADES)",
         "recipe":  [
                        {
                            "breadId":  "b_miga",
@@ -365,9 +399,10 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_033",
+        "sector": "salida",
+        "id": "p_033",
         "code":  "9772",
-        "name":  "SAND. PALETA/QUESO PEBETE",
+        "name":  "SAND. PALETA/QUESO PEBETE SNACK",
         "recipe":  [
                        {
                            "breadId":  "b_pebete",
@@ -376,7 +411,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_034",
+        "sector": "catering",
+        "id": "p_034",
         "code":  "12087",
         "name":  "SAND. PBT SUPREMA (119 GR LIMPIO) ( FRITA)",
         "recipe":  [
@@ -387,7 +423,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_035",
+        "sector": "catering",
+        "id": "p_035",
         "code":  "12088",
         "name":  "SAND. PBT SUPREMA (119 GR LIMPIO) (HORNO)",
         "recipe":  [
@@ -398,7 +435,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_036",
+        "sector": "catering",
+        "id": "p_036",
         "code":  "12090",
         "name":  "SAND. PBT SUPREMA CON LECHUGA Y TOMATE - EVENTO",
         "recipe":  [
@@ -409,7 +447,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_037",
+        "sector": "catering",
+        "id": "p_037",
         "code":  "22533",
         "name":  "SAND. PEBETE JAMON Y QUESO 1 UN",
         "recipe":  [
@@ -420,7 +459,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_038",
+        "sector": "catering",
+        "id": "p_038",
         "code":  "22541",
         "name":  "SAND. SUPREMA JQ PAN BIMBO ALARGADO",
         "recipe":  [
@@ -431,7 +471,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_039",
+        "sector": "catering",
+        "id": "p_039",
         "code":  "22542",
         "name":  "SAND. SUPREMA LECH-TOM PAN BIMBO ALARGADO(115 GR LIMPIO) (FRITA) (Termosellado)(MELI)",
         "recipe":  [
@@ -442,7 +483,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_040",
+        "sector": "catering",
+        "id": "p_040",
         "code":  "193",
         "name":  "SAND. TRIPLE MIGA EVENTO",
         "recipe":  [
@@ -453,7 +495,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_041",
+        "sector": "catering",
+        "id": "p_041",
         "code":  "22571",
         "name":  "SANDW BAGEL MULTICEREAL DOBLE (TERMOSELLADO)",
         "recipe":  [
@@ -464,7 +507,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_042",
+        "sector": "catering",
+        "id": "p_042",
         "code":  "20221",
         "name":  "SANDW BIG FOOD ( 2 H LQT) SIN ARMAR",
         "recipe":  [
@@ -475,7 +519,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_043",
+        "sector": "catering",
+        "id": "p_043",
         "code":  "20548",
         "name":  "SANDW BIG FOOD (2H JQT)(105 RECT)",
         "recipe":  [
@@ -486,7 +531,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_044",
+        "sector": "catering",
+        "id": "p_044",
         "code":  "21029",
         "name":  "SANDW BIG FOOD (2H LT)(105 RECT)",
         "recipe":  [
@@ -497,7 +543,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_045",
+        "sector": "catering",
+        "id": "p_045",
         "code":  "20632",
         "name":  "SANDW BIG FOOD (2H LTH)(105 RECT)",
         "recipe":  [
@@ -508,7 +555,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_046",
+        "sector": "catering",
+        "id": "p_046",
         "code":  "20969",
         "name":  "SANDW BIG FOOD (2H, Q, CEB REHOGADA)(105 RECT)",
         "recipe":  [
@@ -519,7 +567,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_047",
+        "sector": "catering",
+        "id": "p_047",
         "code":  "20782",
         "name":  "SANDW BIG FOOD DE POLLO (2 MEDALLONES JQ)(105 RECT)",
         "recipe":  [
@@ -530,7 +579,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_048",
+        "sector": "catering",
+        "id": "p_048",
         "code":  "20744",
         "name":  "SANDW BIG FOOD DE POLLO (2 MEDALLONES JQT)(105 RECT)",
         "recipe":  [
@@ -541,7 +591,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_049",
+        "sector": "catering",
+        "id": "p_049",
         "code":  "32163",
         "name":  "SANDW BIGFOOD(H QT)X2 (105RECT)XL TTE X SALIDA",
         "recipe":  [
@@ -552,7 +603,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_050",
+        "sector": "catering",
+        "id": "p_050",
         "code":  "22539",
         "name":  "sandw ciabatta de mila",
         "recipe":  [
@@ -563,7 +615,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_051",
+        "sector": "catering",
+        "id": "p_051",
         "code":  "22570",
         "name":  "SANDW DE MIGA X 5 (MELI TERMOSELLADO)",
         "recipe":  [
@@ -574,7 +627,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_052",
+        "sector": "catering",
+        "id": "p_052",
         "code":  "20292",
         "name":  "SANDW DE MILA (FRITA) CUADRADA",
         "recipe":  [
@@ -586,7 +640,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_054",
+        "sector": "catering",
+        "id": "p_054",
         "code":  "12854",
         "name":  "SANDW HAMBURGUESA (2H CEB JQ) PECG30",
         "recipe":  [
@@ -597,7 +652,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_055",
+        "sector": "catering",
+        "id": "p_055",
         "code":  "12775",
         "name":  "SANDW MIGA (X2)",
         "recipe":  [
@@ -609,7 +665,8 @@ const INITIAL_DATA = {
     },
    
     {
-        "id":  "p_057",
+        "sector": "catering",
+        "id": "p_057",
         "code":  "22535",
         "name":  "SANDW MIGA X 3",
         "recipe":  [
@@ -620,7 +677,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_058",
+        "sector": "catering",
+        "id": "p_058",
         "code":  "21817",
         "name":  "SANDW PAN SUPREMA(XL-145G LIMPIO)(FRITA)",
         "recipe":  [
@@ -631,7 +689,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_059",
+        "sector": "catering",
+        "id": "p_059",
         "code":  "20329",
         "name":  "SANDW PBT COMBINADO (JQ SAL-Q)(LTH)",
         "recipe":  [
@@ -642,7 +701,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_060",
+        "sector": "catering",
+        "id": "p_060",
         "code":  "11662",
         "name":  "SANDW PBT J-Q-L-T X2",
         "recipe":  [
@@ -653,7 +713,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_061",
+        "sector": "catering",
+        "id": "p_061",
         "code":  "32162",
         "name":  "SANDW PBT LQ-LTH(X2U)XL Y LTH X SALIDA",
         "recipe":  [
@@ -664,7 +725,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_062",
+        "sector": "catering",
+        "id": "p_062",
         "code":  "12868",
         "name":  "SANDW PBTJQ X2 VERDURA APARTE",
         "recipe":  [
@@ -675,7 +737,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_063",
+        "sector": "catering",
+        "id": "p_063",
         "code":  "12789",
         "name":  "SANDW TRIPLE DE MIGA X 2 SNACK FINOCHIETTO",
         "recipe":  [
@@ -686,7 +749,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_064",
+        "sector": "catering",
+        "id": "p_064",
         "code":  "12859",
         "name":  "SANDW. (2H JQ) PECG30",
         "recipe":  [
@@ -698,7 +762,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_066",
+        "sector": "catering",
+        "id": "p_066",
         "code":  "21601",
         "name":  "SANDW. BAGEL JAM, QUE, TOM, LECH (2 UN)",
         "recipe":  [
@@ -709,7 +774,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_067",
+        "sector": "catering",
+        "id": "p_067",
         "code":  "21602",
         "name":  "SANDW. BAGEL JAMON Y QUESO (2 UN)",
         "recipe":  [
@@ -720,7 +786,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_068",
+        "sector": "catering",
+        "id": "p_068",
         "code":  "21603",
         "name":  "SANDW. BAGEL MULTICEREAL JAM, QUE, LECH, TOM (2 UN)",
         "recipe":  [
@@ -731,7 +798,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_069",
+        "sector": "catering",
+        "id": "p_069",
         "code":  "21604",
         "name":  "SANDW. BAGEL MULTICEREAL JAMON Y QUESO (2 UN)",
         "recipe":  [
@@ -742,7 +810,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_070",
+        "sector": "catering",
+        "id": "p_070",
         "code":  "11713",
         "name":  "SANDW. BAGUETIN JQTL",
         "recipe":  [
@@ -754,7 +823,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_072",
+        "sector": "catering",
+        "id": "p_072",
         "code":  "20061",
         "name":  "SANDW. BIG FOOD ( 2H JQ P 105 RECT)",
         "recipe":  [
@@ -765,7 +835,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_073",
+        "sector": "catering",
+        "id": "p_073",
         "code":  "12870",
         "name":  "SANDW. BIG FOOD ( 2H JQ VERDURA APARTE P 105 REC)",
         "recipe":  [
@@ -776,7 +847,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_074",
+        "sector": "catering",
+        "id": "p_074",
         "code":  "11954",
         "name":  "SANDW. BIG FOOD (2H JQLT P105 RECT)",
         "recipe":  [
@@ -787,7 +859,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_075",
+        "sector": "catering",
+        "id": "p_075",
         "code":  "20950",
         "name":  "SANDW. BIG FOOD (2H Q CEB CARAMELIZ - 105 RECT)",
         "recipe":  [
@@ -798,7 +871,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_076",
+        "sector": "catering",
+        "id": "p_076",
         "code":  "22626",
         "name":  "SANDW. BURGER G.O.A.T. (AGREGAR GUARN) (2H, ADEREZO, CEB CPY, PANCETA, CHEDDAR)GRANEL - PAN Y PAPEL X SALIDA (22626)",
         "recipe":  [
@@ -809,7 +883,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_077",
+        "sector": "catering",
+        "id": "p_077",
         "code":  "22603",
         "name":  "SANDW. BURGER MC ALVAREZ (2 M.CARNE, BBK ESPECIADA, MERM CEB PANC, CHED, REP, TOM - PAN BRIOCHE",
         "recipe":  [
@@ -820,7 +895,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_078",
+        "sector": "catering",
+        "id": "p_078",
         "code":  "22617",
         "name":  "SANDW. BURGER MC ALVAREZ (2 M.CARNE, BBK ESPECIADA, MERM CEB PANC, CHED, REP, TOM)GRANEL - PAN Y PAPEL X SALIDA",
         "recipe":  [
@@ -831,7 +907,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_079",
+        "sector": "catering",
+        "id": "p_079",
         "code":  "22618",
         "name":  "SANDW. BURGER MCALLISTER (2H, BBK AHUM, CHED, CEB CRISP, JAM AGRID ) GRANEL - PAN, PAPEL X SALIDA",
         "recipe":  [
@@ -842,7 +919,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_080",
+        "sector": "catering",
+        "id": "p_080",
         "code":  "22590",
         "name":  "SANDW. BURGER MCALLISTER (2H, BBK AHUM, CHED, CEB CRISP, JAM AGRID - PAN BRIOCHE)",
         "recipe":  [
@@ -853,7 +931,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_081",
+        "sector": "catering",
+        "id": "p_081",
         "code":  "22490",
         "name":  "SANDW. CIABATTA GLACEADA, CREMA DE TOMATE, CRUDO Y RUCULA",
         "recipe":  [
@@ -864,7 +943,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_082",
+        "sector": "catering",
+        "id": "p_082",
         "code":  "21599",
         "name":  "SANDW. CIABATTA JAM, QUE, TOM, LECH, HUE (1 UN)",
         "recipe":  [
@@ -875,7 +955,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_083",
+        "sector": "catering",
+        "id": "p_083",
         "code":  "21600",
         "name":  "SANDW. CIABATTA JAMON Y QUESO (1 UN)",
         "recipe":  [
@@ -886,7 +967,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_084",
+        "sector": "catering",
+        "id": "p_084",
         "code":  "11494",
         "name":  "SANDW. CROISSANT (COMPLETO) (P/U) CATERING",
         "recipe":  [
@@ -897,7 +979,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_085",
+        "sector": "catering",
+        "id": "p_085",
         "code":  "11688",
         "name":  "SANDW. MIGA (X 5)",
         "recipe":  [
@@ -908,7 +991,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_086",
+        "sector": "catering",
+        "id": "p_086",
         "code":  "11878",
         "name":  "SANDW. MIGA JQ EVENTOS (1 UNIDAD)",
         "recipe":  [
@@ -919,7 +1003,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_087",
+        "sector": "catering",
+        "id": "p_087",
         "code":  "11689",
         "name":  "SANDW. MIGA NEGRO (SALVADO)(X 5)",
         "recipe":  [
@@ -930,7 +1015,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_088",
+        "sector": "catering",
+        "id": "p_088",
         "code":  "12975",
         "name":  "SANDW. MIGA QUESO EVENTOS (1 UNIDAD)",
         "recipe":  [
@@ -941,7 +1027,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_089",
+        "sector": "catering",
+        "id": "p_089",
         "code":  "22652",
         "name":  "SANDW. MIGA x 2 (Termosellado)",
         "recipe":  [
@@ -952,7 +1039,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_090",
+        "sector": "catering",
+        "id": "p_090",
         "code":  "11547",
         "name":  "SANDW. MILA (HORNO) LTH",
         "recipe":  [
@@ -963,7 +1051,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_091",
+        "sector": "catering",
+        "id": "p_091",
         "code":  "11695",
         "name":  "SANDW. MILA( FRITA) LTH",
         "recipe":  [
@@ -974,7 +1063,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_092",
+        "sector": "catering",
+        "id": "p_092",
         "code":  "20769",
         "name":  "SANDW. PBT BONDIOLA Y QUESO (PREMIUM)",
         "recipe":  [
@@ -985,7 +1075,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_093",
+        "sector": "catering",
+        "id": "p_093",
         "code":  "11875",
         "name":  "SANDW. PBT COMBINADO (JQ SALQ)",
         "recipe":  [
@@ -996,7 +1087,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_094",
+        "sector": "catering",
+        "id": "p_094",
         "code":  "12812",
         "name":  "SANDW. PBT COMBINADO (JQ SALQ) X 1 UNIDAD",
         "recipe":  [
@@ -1007,7 +1099,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_095",
+        "sector": "catering",
+        "id": "p_095",
         "code":  "32161",
         "name":  "SANDW. PBT COMBINADO XL(JQ SAL-Q)",
         "recipe":  [
@@ -1018,7 +1111,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_096",
+        "sector": "catering",
+        "id": "p_096",
         "code":  "20767",
         "name":  "SANDW. PBT CRUDO Y QUESO (PREMIUM)",
         "recipe":  [
@@ -1029,9 +1123,10 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_097",
+        "sector": "salida",
+        "id": "p_097",
         "code":  "2506",
-        "name":  "SANDW. PBT J-Q",
+        "name":  "SAND. PALETA Y QUESO (PLANTA)",
         "recipe":  [
                        {
                            "breadId":  "b_pebete",
@@ -1040,7 +1135,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_098",
+        "sector": "catering",
+        "id": "p_098",
         "code":  "22569",
         "name":  "SANDW. PBT J-Q (X2) DOBLE (Termosellado) (MELI)",
         "recipe":  [
@@ -1051,7 +1147,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_099",
+        "sector": "catering",
+        "id": "p_099",
         "code":  "20768",
         "name":  "SANDW. PBT LOMITO Y QUESO (PREMIUM)",
         "recipe":  [
@@ -1062,7 +1159,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_100",
+        "sector": "catering",
+        "id": "p_100",
         "code":  "20176",
         "name":  "SANDW. PBT PECHUGA GRILLE C/ JQ (134 GR LIMPIO)",
         "recipe":  [
@@ -1073,7 +1171,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_101",
+        "sector": "catering",
+        "id": "p_101",
         "code":  "2505",
         "name":  "SANDW. PBT SAL-Q",
         "recipe":  [
@@ -1084,7 +1183,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_102",
+        "sector": "catering",
+        "id": "p_102",
         "code":  "11661",
         "name":  "SANDW. PBT SAL-Q X 2",
         "recipe":  [
@@ -1095,7 +1195,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_103",
+        "sector": "catering",
+        "id": "p_103",
         "code":  "11716",
         "name":  "SANDW. PBT SUPREMA JAMON Y QUESO",
         "recipe":  [
@@ -1106,7 +1207,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_104",
+        "sector": "catering",
+        "id": "p_104",
         "code":  "22568",
         "name":  "SANDW. PEBETE COMLETO DOBLE MELI TERMOSELLADO",
         "recipe":  [
@@ -1117,7 +1219,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_105",
+        "sector": "catering",
+        "id": "p_105",
         "code":  "11826",
         "name":  "SANDW. PEBETE X2 QUESO, TOM,LECH Y HUEVO",
         "recipe":  [
@@ -1128,7 +1231,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_106",
+        "sector": "catering",
+        "id": "p_106",
         "code":  "22566",
         "name":  "SANDW. PECHIGA CRISPY",
         "recipe":  [
@@ -1139,7 +1243,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_107",
+        "sector": "catering",
+        "id": "p_107",
         "code":  "13383",
         "name":  "SANDW. SALAME QUESO X1",
         "recipe":  [
@@ -1150,7 +1255,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_108",
+        "sector": "catering",
+        "id": "p_108",
         "code":  "13384",
         "name":  "SANDW. SALCHICHON QUESO X1",
         "recipe":  [
@@ -1161,7 +1267,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_109",
+        "sector": "catering",
+        "id": "p_109",
         "code":  "22545",
         "name":  "SANDW. SUPREMA JAMON Y QUESO PAN ALARGADO",
         "recipe":  [
@@ -1172,7 +1279,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_110",
+        "sector": "catering",
+        "id": "p_110",
         "code":  "22427",
         "name":  "SANDW. SUPREMA JAMON Y QUESO, PAN BIMBO ALARG + GUARN",
         "recipe":  [
@@ -1184,7 +1292,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_112",
+        "sector": "catering",
+        "id": "p_112",
         "code":  "12867",
         "name":  "SANDW.CROISSANT (VERDURA APARTE)",
         "recipe":  [
@@ -1195,7 +1304,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_113",
+        "sector": "catering",
+        "id": "p_113",
         "code":  "20247",
         "name":  "SANDW.CROISSANT JQ(HIPER)",
         "recipe":  [
@@ -1206,7 +1316,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_114",
+        "sector": "catering",
+        "id": "p_114",
         "code":  "20268",
         "name":  "SANDW.PBT JQ-LT (X2U)",
         "recipe":  [
@@ -1218,7 +1329,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_116",
+        "sector": "catering",
+        "id": "p_116",
         "code":  "22538",
         "name":  "sandwich bagel multicereal",
         "recipe":  [
@@ -1230,7 +1342,8 @@ const INITIAL_DATA = {
     },
   
     {
-        "id":  "p_118",
+        "sector": "catering",
+        "id": "p_118",
         "code":  "22493",
         "name":  "SANDWICH CIABATTA DE ACEITUNAS, CON MORTADELA, QUESO Y PESTO",
         "recipe":  [
@@ -1241,7 +1354,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_119",
+        "sector": "catering",
+        "id": "p_119",
         "code":  "22491",
         "name":  "SANDWICH CIABATTA GRATINADA DE LOMITO Y MIX DE QUESO",
         "recipe":  [
@@ -1253,7 +1367,8 @@ const INITIAL_DATA = {
     },
     
     {
-        "id":  "p_121",
+        "sector": "catering",
+        "id": "p_121",
         "code":  "22395",
         "name":  "SANDWICH DE MILA DE QUESO",
         "recipe":  [
@@ -1264,7 +1379,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_122",
+        "sector": "catering",
+        "id": "p_122",
         "code":  "22537",
         "name":  "Sandwich de pebete completo",
         "recipe":  [
@@ -1276,7 +1392,8 @@ const INITIAL_DATA = {
     },
    
     {
-        "id":  "p_127",
+        "sector": "catering",
+        "id": "p_127",
         "code":  "22644",
         "name":  "SANDWICH HAMBURGUESA DE QUINOA, POROTOS Y HONGOS",
         "recipe":  [
@@ -1287,7 +1404,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_128",
+        "sector": "catering",
+        "id": "p_128",
         "code":  "22649",
         "name":  "SUPREMA BOX - GRANEL (SANDW SUPREMA + PAPAS) (AGREGAR 12369) (TASTY, HUE REV, LT + PAPAS RUSTIC +CAJA)",
         "recipe":  [
@@ -1299,7 +1417,8 @@ const INITIAL_DATA = {
     },
   
     {
-        "id":  "p_130",
+        "sector": "catering",
+        "id": "p_130",
         "code":  "22394",
         "name":  "Sándwich Vegetariano de Hummus de Remolacha",
         "recipe":  [
@@ -1310,7 +1429,8 @@ const INITIAL_DATA = {
                    ]
     },
     {
-        "id":  "p_131",
+        "sector": "catering",
+        "id": "p_131",
         "code":  "20094",
         "name":  "TRIPLE J-Q EVENTOS (1U)",
         "recipe":  [
@@ -1370,6 +1490,7 @@ class Store {
             }
           }
         }
+        this.migrateSectors(initial);
         this.saveToStorage(initial);
         return initial;
       }
@@ -1384,6 +1505,8 @@ class Store {
           }
         });
       }
+      this.migrateSectors(parsed);
+      this.saveToStorage(parsed);
       return parsed;
     } catch (e) {
       console.warn('Error leyendo localStorage, restableciendo a catalogo oficial:', e);
@@ -1396,6 +1519,78 @@ class Store {
   save() {
     this.saveToStorage(this.data);
     this.notify();
+  }
+
+  /* ====================================================
+     SECTORES (CATERING / SALIDA)
+  ==================================================== */
+  normalizeSector(sector) {
+    return SECTORS.includes(sector) ? sector : 'ambos';
+  }
+
+  normalizeDaySector(sector) {
+    return sector === 'catering' ? 'catering' : 'salida';
+  }
+
+  getProductSector(product) {
+    return product ? this.normalizeSector(product.sector) : 'ambos';
+  }
+
+  // Asegura que cada item del día tenga qtyCatering / qtySalida y qty = suma
+  normalizeDayItem(item, productsList) {
+    if (typeof item.qtyCatering !== 'number' || typeof item.qtySalida !== 'number') {
+      const legacyQty = parseInt(item.qty, 10) || 0;
+      const prod = (productsList || []).find(p => p.id === item.productId);
+      const target = prod && prod.sector === 'catering' ? 'catering' : 'salida';
+      item.qtyCatering = target === 'catering' ? legacyQty : 0;
+      item.qtySalida = target === 'salida' ? legacyQty : 0;
+    }
+    item.qtyCatering = Math.max(0, parseInt(item.qtyCatering, 10) || 0);
+    item.qtySalida = Math.max(0, parseInt(item.qtySalida, 10) || 0);
+    item.qty = item.qtyCatering + item.qtySalida;
+    return item;
+  }
+
+  migrateSectors(dataObj) {
+    if (!dataObj) return;
+    const salidaCodes = new Set(['18835', '18834', '11660', '18832', '16478', '2507', '2506', '9772']);
+    const salidaIds = new Set(['p_017', 'p_018', 'p_020', 'p_021', 'p_025', 'p_032', 'p_033', 'p_097']);
+    const salidaNameOverrides = {
+      '11660': 'PEBETE DOBLE DE PALETA Y QUESO (PLANTA)',
+      '2507': 'SAND. MIGA (3 UNIDADES)',
+      '2506': 'SAND. PALETA Y QUESO (PLANTA)',
+      '9772': 'SAND. PALETA/QUESO PEBETE SNACK'
+    };
+
+    (dataObj.products || []).forEach(p => {
+      const code = String(p.code || '').trim();
+      if (salidaCodes.has(code) || salidaIds.has(p.id)) {
+        p.sector = 'salida';
+        if (salidaNameOverrides[code]) {
+          p.name = salidaNameOverrides[code];
+        }
+      } else {
+        p.sector = (p.sector === 'ambos') ? 'ambos' : 'catering';
+      }
+    });
+
+    const plan = dataObj.weeklyPlan || {};
+    Object.keys(plan).forEach(day => {
+      if (Array.isArray(plan[day])) {
+        plan[day].forEach(item => {
+          this.normalizeDayItem(item, dataObj.products);
+          // Si el producto pertenece a salida y habia quedado en catering, pasarlo a salida
+          const prod = (dataObj.products || []).find(p => p.id === item.productId);
+          if (prod && prod.sector === 'salida') {
+            if ((item.qtyCatering || 0) > 0 && (!item.qtySalida || item.qtySalida === 0)) {
+              item.qtySalida = item.qtyCatering;
+              item.qtyCatering = 0;
+              item.qty = item.qtySalida;
+            }
+          }
+        });
+      }
+    });
   }
 
   saveToStorage(dataObj) {
@@ -1471,6 +1666,7 @@ class Store {
       if (!parsed.breadTypes || !parsed.products || !parsed.weeklyPlan || parsed.products.length < 100) {
         throw new Error('Estructura de respaldo invalida.');
       }
+      this.migrateSectors(parsed);
       this.data = parsed;
       this.save();
       return { success: true };
@@ -1576,7 +1772,7 @@ class Store {
     return this.data.products.find(p => p.id === id) || null;
   }
 
-  addProduct(name, recipe = [], code = '') {
+  addProduct(name, recipe = [], code = '', sector = 'ambos') {
     const cleanName = (name || '').trim();
     if (!cleanName) throw new Error('El nombre del producto no puede estar vacio.');
 
@@ -1590,6 +1786,7 @@ class Store {
       id: this.generateId('p'),
       code: (code || '').trim(),
       name: cleanName,
+      sector: this.normalizeSector(sector),
       recipe: cleanRecipe
     };
 
@@ -1598,7 +1795,7 @@ class Store {
     return newProd;
   }
 
-  updateProduct(id, name, recipe, code = null) {
+  updateProduct(id, name, recipe, code = null, sector = null) {
     const prod = this.getProductById(id);
     if (!prod) throw new Error('Producto no encontrado.');
 
@@ -1612,6 +1809,10 @@ class Store {
 
     if (code !== null && code !== undefined) {
       prod.code = (code || '').trim();
+    }
+
+    if (sector !== null && sector !== undefined) {
+      prod.sector = this.normalizeSector(sector);
     }
 
     if (recipe !== undefined) {
@@ -1665,7 +1866,10 @@ class Store {
     return this.data.weeklyPlan[dayKey] ? [...this.data.weeklyPlan[dayKey]] : [];
   }
 
-  addProductToDay(dayKey, productId, qty) {
+  /**
+   * Agrega un producto a un día en el sector indicado ('catering' | 'salida').
+   */
+  addProductToDay(dayKey, productId, qty, sector = 'salida') {
     if (!this.data.weeklyPlan[dayKey]) {
       this.data.weeklyPlan[dayKey] = [];
     }
@@ -1678,27 +1882,32 @@ class Store {
       throw new Error('La cantidad debe ser mayor a 0.');
     }
 
+    const sectorKey = this.normalizeDaySector(sector) === 'catering' ? 'qtyCatering' : 'qtySalida';
     const dayItems = this.data.weeklyPlan[dayKey];
     const existingIndex = dayItems.findIndex(item => item.productId === productId);
 
     if (existingIndex >= 0) {
+      const existing = this.normalizeDayItem(dayItems[existingIndex], this.data.products);
       return {
         alreadyExists: true,
-        currentQty: dayItems[existingIndex].qty,
+        currentQty: existing[sectorKey],
         updateQty: (addMore = true) => {
           if (addMore) {
-            dayItems[existingIndex].qty += quantity;
+            existing[sectorKey] += quantity;
           } else {
-            dayItems[existingIndex].qty = quantity;
+            existing[sectorKey] = quantity;
           }
+          this.normalizeDayItem(existing, this.data.products);
           this.save();
-          return dayItems[existingIndex];
+          return existing;
         }
       };
     }
 
     const newItem = {
       productId,
+      qtyCatering: sectorKey === 'qtyCatering' ? quantity : 0,
+      qtySalida: sectorKey === 'qtySalida' ? quantity : 0,
       qty: quantity
     };
 
@@ -1707,18 +1916,25 @@ class Store {
     return { alreadyExists: false, item: newItem };
   }
 
-  updateProductDayQty(dayKey, productId, newQty) {
+  /**
+   * Actualiza la cantidad de un sector. Si ambos sectores quedan en 0, se quita el producto del día.
+   */
+  updateProductDayQty(dayKey, productId, newQty, sector = 'salida') {
     if (!this.data.weeklyPlan[dayKey]) return;
-    const quantity = parseInt(newQty, 10);
-    if (isNaN(quantity) || quantity <= 0) {
+    const item = this.data.weeklyPlan[dayKey].find(i => i.productId === productId);
+    if (!item) return;
+
+    this.normalizeDayItem(item, this.data.products);
+    const quantity = Math.max(0, parseInt(newQty, 10) || 0);
+    const sectorKey = this.normalizeDaySector(sector) === 'catering' ? 'qtyCatering' : 'qtySalida';
+    item[sectorKey] = quantity;
+    this.normalizeDayItem(item, this.data.products);
+
+    if (item.qty <= 0) {
       this.removeProductFromDay(dayKey, productId);
       return;
     }
-    const item = this.data.weeklyPlan[dayKey].find(i => i.productId === productId);
-    if (item) {
-      item.qty = quantity;
-      this.save();
-    }
+    this.save();
   }
 
   removeProductFromDay(dayKey, productId) {

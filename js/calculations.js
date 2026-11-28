@@ -92,6 +92,8 @@ class StockCalculator {
             productId: product.id,
             productName: product.name,
             productQty: productQty,
+            qtyCatering: planItem.qtyCatering || 0,
+            qtySalida: planItem.qtySalida || 0,
             breadsPerUnit: this.roundQty(breadsPerUnit),
             breadsNeeded: this.roundQty(totalNeededForThisProd)
           });

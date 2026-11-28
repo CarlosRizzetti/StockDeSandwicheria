@@ -353,6 +353,11 @@
                 </svg>
                 <input type="text" id="adminProductSearchInput" class="search-box" placeholder="Buscar por nombre...">
               </div>
+              <div class="sector-filter-chips" id="adminSectorFilter">
+                <button type="button" class="filter-chip active" data-sector="todos">Todos</button>
+                <button type="button" class="filter-chip" data-sector="catering">🍽️ Catering</button>
+                <button type="button" class="filter-chip" data-sector="salida">🚚 Salida</button>
+              </div>
             </div>
 
             <div class="table-responsive">
@@ -360,6 +365,7 @@
                 <thead>
                   <tr>
                     <th>Producto</th>
+                    <th>Sector</th>
                     <th>Panes Requeridos por Unidad (Receta)</th>
                     <th style="text-align: right;">Acciones</th>
                   </tr>
@@ -469,9 +475,24 @@
           </div>
         </div>
 
+        <!-- Selector de sector -->
+        <div class="form-group">
+          <label>2. Sector al que corresponde:</label>
+          <div class="sector-toggle" id="dayProductSectorToggle" role="radiogroup">
+            <label class="sector-option sector-option-catering">
+              <input type="radio" name="dayProductSector" value="catering">
+              <span>🍽️ Catering</span>
+            </label>
+            <label class="sector-option sector-option-salida">
+              <input type="radio" name="dayProductSector" value="salida" checked>
+              <span>🚚 Salida</span>
+            </label>
+          </div>
+        </div>
+
         <!-- Campo de cantidad requerida -->
         <div class="form-group">
-          <label for="dayProductQtyInput">2. Cantidad requerida para este día:</label>
+          <label for="dayProductQtyInput">3. Cantidad requerida para este día:</label>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
             <input type="number" id="dayProductQtyInput" class="form-control" min="1" step="1" value="10" style="font-size: 1.1rem; font-weight: 700; max-width: 140px;">
             <div style="display: flex; gap: 0.3rem;">
@@ -519,6 +540,15 @@
           <div class="form-group">
             <label for="productFormName">Nombre del Producto / Sándwich *</label>
             <input type="text" id="productFormName" class="form-control" placeholder="Ej: Hamburguesa Completa, Sándwich de Milanesa..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="productFormSector">Sector *</label>
+            <select id="productFormSector" class="form-control">
+              <option value="ambos">Ambos (Catering y Salida)</option>
+              <option value="catering">Catering</option>
+              <option value="salida">Salida</option>
+            </select>
           </div>
 
           <div class="form-group">
@@ -817,6 +847,22 @@
       </div>
 
       <div class="modal-body" style="gap: 1rem;">
+
+        <!-- Sector de la planilla a cargar -->
+        <div class="form-group">
+          <label>¿A qué sector corresponde esta planilla?</label>
+          <div class="sector-toggle" id="pasteSectorToggle" role="radiogroup">
+            <label class="sector-option sector-option-catering">
+              <input type="radio" name="pasteSector" value="catering">
+              <span>🍽️ Catering</span>
+            </label>
+            <label class="sector-option sector-option-salida">
+              <input type="radio" name="pasteSector" value="salida" checked>
+              <span>🚚 Salida</span>
+            </label>
+          </div>
+          <span class="form-hint">Las cantidades pegadas se cargarán en la columna del sector elegido.</span>
+        </div>
         
         <!-- Opciones de importación rápida -->
         <div class="paste-options-grid">
@@ -904,8 +950,8 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- Scripts en orden de dependencia -->
-  <script src="js/store.js"></script>
-  <script src="js/calculations.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/store.js?v=4.2"></script>
+  <script src="js/calculations.js?v=4.2"></script>
+  <script src="js/app.js?v=4.2"></script>
 </body>
 </html>

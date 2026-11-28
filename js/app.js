@@ -27,6 +27,9 @@ const App = {
     editingProductId: null,
     editingBreadId: null,
 
+    // Filtro de sector en el catálogo ('todos' | 'catering' | 'salida')
+    adminSectorFilter: 'todos',
+
     // Selección de tablas para imprimir
     printSelected: {
       lunes: false,
@@ -127,6 +130,10 @@ const App = {
     this.modalProductFormTitle = document.getElementById('modalProductFormTitle');
     this.productFormId = document.getElementById('productFormId');
     this.productFormName = document.getElementById('productFormName');
+    this.productFormSector = document.getElementById('productFormSector');
+    this.adminSectorFilter = document.getElementById('adminSectorFilter');
+    this.dayProductSectorToggle = document.getElementById('dayProductSectorToggle');
+    this.pasteSectorToggle = document.getElementById('pasteSectorToggle');
     this.recipeRowsContainer = document.getElementById('recipeRowsContainer');
     this.btnAddRecipeBreadRow = document.getElementById('btnAddRecipeBreadRow');
 
@@ -250,6 +257,33 @@ const App = {
 
     // Búsqueda en administración de productos
     this.adminProductSearchInput.addEventListener('input', () => this.renderAdminProducts());
+
+    // Filtro por sector en el catálogo
+    if (this.adminSectorFilter) {
+      this.adminSectorFilter.addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        this.state.adminSectorFilter = chip.getAttribute('data-sector') || 'todos';
+        this.adminSectorFilter.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+        this.renderAdminProducts();
+      });
+    }
+
+    // Cambio de sector en el modal de agregar producto (actualiza aviso de duplicado)
+    if (this.dayProductSectorToggle) {
+      this.dayProductSectorToggle.addEventListener('change', () => {
+        if (this.state.selectedProductToAdd) this.updateDayDuplicateWarning();
+      });
+    }
+
+    // Cambio de sector en el modal de pegar planilla (actualiza textos del botón)
+    if (this.pasteSectorToggle) {
+      this.pasteSectorToggle.addEventListener('change', () => {
+        if (this.state.pastingToDay && (this.state.currentParsedRows || []).length > 0) {
+          this.renderPastePreviewRows(window.stockCalculator.getDayInfo(this.state.pastingToDay));
+        }
+      });
+    }
 
     // Botones de agregar en admin
     this.btnOpenNewProductModal.addEventListener('click', () => this.openProductModal());
@@ -518,6 +552,8 @@ const App = {
       const isPrintActive = !!this.state.printSelected[day.key];
       const dayPlan = window.appStore.getDayPlan(day.key);
       const totalUnits = dayPlan.reduce((acc, item) => acc + (item.qty || 0), 0);
+      const totalCatering = dayPlan.reduce((acc, item) => acc + (item.qtyCatering || 0), 0);
+      const totalSalida = dayPlan.reduce((acc, item) => acc + (item.qtySalida || 0), 0);
       const dayProg = weeklyProg.byDay[day.key] || { breads: [], shortagesCount: 0, totalBreadsNeeded: 0 };
       const dayActiveBreads = dayProg.breads.filter(b => b.required > 0);
 
@@ -571,7 +607,7 @@ const App = {
             <div class="day-products-panel">
               <div class="day-panel-subheading">
                 <span>🥪 Productos a Elaborar</span>
-                <span class="day-sub-count">${dayPlan.length} productos / ${totalUnits} un.</span>
+                <span class="day-sub-count">${dayPlan.length} productos · Cat. ${totalCatering} / Sal. ${totalSalida} un.</span>
               </div>
 
               <div class="table-responsive">
@@ -602,8 +638,9 @@ const App = {
                     <thead>
                       <tr>
                         <th>Producto</th>
-                        <th class="col-qty" style="width: 150px;">Cantidad</th>
-                        <th style="text-align: right; width: 60px;">Acción</th>
+                        <th class="col-qty col-qty-catering" title="Cantidad para Catering">Catering</th>
+                        <th class="col-qty col-qty-salida" title="Cantidad para Salida">Salida</th>
+                        <th style="text-align: right; width: 44px;">Acción</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -611,6 +648,16 @@ const App = {
                         const product = window.appStore.getProductById(item.productId);
                         const prodName = product ? product.name : 'Producto no encontrado';
                         const recipeSummary = product ? window.stockCalculator.getProductRecipeSummary(product) : '';
+                        const qtyCat = item.qtyCatering || 0;
+                        const qtySal = item.qtySalida || 0;
+
+                        const stepper = (sector, val) => `
+                          <div class="qty-stepper ${val === 0 ? 'qty-zero' : ''}">
+                            <button type="button" class="qty-btn btn-qty-step" data-day="${day.key}" data-prod="${item.productId}" data-sector="${sector}" data-step="-1">−</button>
+                            <input type="number" min="0" class="qty-input day-qty-input" data-day="${day.key}" data-prod="${item.productId}" data-sector="${sector}" value="${val}">
+                            <button type="button" class="qty-btn btn-qty-step" data-day="${day.key}" data-prod="${item.productId}" data-sector="${sector}" data-step="1">+</button>
+                          </div>
+                        `;
 
                         return `
                           <tr>
@@ -624,13 +671,8 @@ const App = {
                                 ${this.escapeHtml(recipeSummary)}
                               </div>
                             </td>
-                            <td>
-                              <div class="qty-stepper">
-                                <button type="button" class="qty-btn btn-qty-step" data-day="${day.key}" data-prod="${item.productId}" data-step="-1">−</button>
-                                <input type="number" min="1" class="qty-input day-qty-input" data-day="${day.key}" data-prod="${item.productId}" value="${item.qty}">
-                                <button type="button" class="qty-btn btn-qty-step" data-day="${day.key}" data-prod="${item.productId}" data-step="1">+</button>
-                              </div>
-                            </td>
+                            <td class="col-qty col-qty-catering">${stepper('catering', qtyCat)}</td>
+                            <td class="col-qty col-qty-salida">${stepper('salida', qtySal)}</td>
                             <td style="text-align: right;">
                               <button class="btn-icon-only danger btn-delete-day-item" data-day="${day.key}" data-prod="${item.productId}" title="Eliminar producto de este día">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -777,12 +819,19 @@ const App = {
       btn.addEventListener('click', () => {
         const dayKey = btn.getAttribute('data-day');
         const prodId = btn.getAttribute('data-prod');
+        const sector = btn.getAttribute('data-sector');
         const step = parseInt(btn.getAttribute('data-step'), 10);
         const dayItems = window.appStore.getDayPlan(dayKey);
         const item = dayItems.find(i => i.productId === prodId);
         if (item) {
-          const newQty = Math.max(1, item.qty + step);
-          window.appStore.updateProductDayQty(dayKey, prodId, newQty);
+          const current = sector === 'catering' ? (item.qtyCatering || 0) : (item.qtySalida || 0);
+          const otherQty = sector === 'catering' ? (item.qtySalida || 0) : (item.qtyCatering || 0);
+          const newQty = Math.max(0, current + step);
+          if (newQty === 0 && otherQty === 0) {
+            // Evitar borrar el producto por accidente con el botón −
+            return;
+          }
+          window.appStore.updateProductDayQty(dayKey, prodId, newQty, sector);
         }
       });
     });
@@ -791,13 +840,23 @@ const App = {
       input.addEventListener('change', () => {
         const dayKey = input.getAttribute('data-day');
         const prodId = input.getAttribute('data-prod');
-        const newQty = parseInt(input.value, 10);
-        if (!isNaN(newQty) && newQty > 0) {
-          window.appStore.updateProductDayQty(dayKey, prodId, newQty);
-        } else {
-          // Revertir a valor anterior
+        const sector = input.getAttribute('data-sector');
+        const raw = input.value.trim();
+        const newQty = raw === '' ? 0 : parseInt(raw, 10);
+        if (isNaN(newQty) || newQty < 0) {
           this.renderDayCards();
+          return;
         }
+        const item = window.appStore.getDayPlan(dayKey).find(i => i.productId === prodId);
+        const otherQty = item ? (sector === 'catering' ? (item.qtySalida || 0) : (item.qtyCatering || 0)) : 0;
+        if (newQty === 0 && otherQty === 0) {
+          const prod = window.appStore.getProductById(prodId);
+          if (!confirm(`Ambas cantidades quedarían en 0. ¿Quitar "${prod ? prod.name : 'el producto'}" de este día?`)) {
+            this.renderDayCards();
+            return;
+          }
+        }
+        window.appStore.updateProductDayQty(dayKey, prodId, newQty, sector);
       });
     });
   },
@@ -933,6 +992,7 @@ const App = {
 
     this.dayProductSearchInput.value = '';
     this.dayProductQtyInput.value = '10';
+    this.setRadioValue('dayProductSector', 'salida');
     this.daySelectedProductInfo.style.display = 'none';
     this.dayDuplicateWarning.style.display = 'none';
     this.btnConfirmAddDayProduct.disabled = true;
@@ -964,11 +1024,12 @@ const App = {
       const isSelected = this.state.selectedProductToAdd && this.state.selectedProductToAdd.id === p.id;
       const recipeSummary = window.stockCalculator.getProductRecipeSummary(p);
       const codeBadge = p.code ? `<span style="display: inline-block; background-color: #f1f5f9; color: #475569; font-size: 0.72rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-right: 0.35rem;">#${p.code}</span>` : '';
+      const sectorBadge = this.getSectorBadge(window.appStore.getProductSector(p));
 
       html += `
         <div class="search-result-item ${isSelected ? 'selected' : ''}" data-product-id="${p.id}">
           <div>
-            <div class="item-title">${codeBadge}${this.escapeHtml(p.name)}</div>
+            <div class="item-title">${codeBadge}${this.escapeHtml(p.name)} ${sectorBadge}</div>
             <div class="item-sub">${this.escapeHtml(recipeSummary)}</div>
           </div>
           <span style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">Seleccionar</span>
@@ -1003,19 +1064,54 @@ const App = {
     this.daySelectedProductName.textContent = product.name;
     this.daySelectedProductRecipe.textContent = `Consumo: ${window.stockCalculator.getProductRecipeSummary(product)}`;
 
-    // Comprobar si ya existe en ese día
-    const dayPlan = window.appStore.getDayPlan(this.state.addingToDay);
-    const existing = dayPlan.find(item => item.productId === productId);
+    // Preseleccionar el sector según el catálogo
+    const prodSector = window.appStore.getProductSector(product);
+    if (prodSector === 'catering' || prodSector === 'salida') {
+      this.setRadioValue('dayProductSector', prodSector);
+    }
 
-    if (existing) {
+    this.updateDayDuplicateWarning();
+    this.btnConfirmAddDayProduct.disabled = false;
+  },
+
+  updateDayDuplicateWarning() {
+    const product = this.state.selectedProductToAdd;
+    if (!product) return;
+    const sector = this.getRadioValue('dayProductSector', 'salida');
+    const sectorLabel = this.getSectorLabel(sector);
+    const dayPlan = window.appStore.getDayPlan(this.state.addingToDay);
+    const existing = dayPlan.find(item => item.productId === product.id);
+    const existingSectorQty = existing ? (sector === 'catering' ? existing.qtyCatering : existing.qtySalida) || 0 : 0;
+
+    if (existing && existingSectorQty > 0) {
       this.dayDuplicateWarning.style.display = 'flex';
-      this.dayDuplicateWarningText.textContent = 
-        `Este producto ya está cargado con ${existing.qty} unidades. Si confirmas, se sumará la nueva cantidad a lo existente.`;
+      this.dayDuplicateWarningText.textContent =
+        `Este producto ya tiene ${existingSectorQty} unidades en ${sectorLabel}. Si confirmas, se sumará la nueva cantidad a lo existente.`;
     } else {
       this.dayDuplicateWarning.style.display = 'none';
     }
+  },
 
-    this.btnConfirmAddDayProduct.disabled = false;
+  // Helpers de sector
+  getRadioValue(name, fallback = '') {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    return checked ? checked.value : fallback;
+  },
+
+  setRadioValue(name, value) {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.checked = r.value === value;
+    });
+  },
+
+  getSectorLabel(sector) {
+    if (sector === 'catering') return 'Catering';
+    if (sector === 'salida') return 'Salida';
+    return 'Ambos';
+  },
+
+  getSectorBadge(sector) {
+    return `<span class="sector-badge sector-${sector}">${this.getSectorLabel(sector)}</span>`;
   },
 
   confirmAddProductToDay() {
@@ -1027,13 +1123,15 @@ const App = {
       return;
     }
 
-    const result = window.appStore.addProductToDay(this.state.addingToDay, this.state.selectedProductToAdd.id, qty);
+    const sector = this.getRadioValue('dayProductSector', 'salida');
+    const sectorLabel = this.getSectorLabel(sector);
+    const result = window.appStore.addProductToDay(this.state.addingToDay, this.state.selectedProductToAdd.id, qty, sector);
     
     if (result.alreadyExists) {
-      result.updateQty(true); // Suma la cantidad
-      this.showToast(`Se sumaron ${qty} unidades a "${this.state.selectedProductToAdd.name}".`);
+      result.updateQty(true); // Suma la cantidad en el sector elegido
+      this.showToast(`Se sumaron ${qty} unidades de ${sectorLabel} a "${this.state.selectedProductToAdd.name}".`);
     } else {
-      this.showToast(`"${this.state.selectedProductToAdd.name}" agregado con éxito.`);
+      this.showToast(`"${this.state.selectedProductToAdd.name}" agregado a ${sectorLabel} con éxito.`);
     }
 
     this.closeModal(this.modalAddDayProduct);
@@ -1048,6 +1146,8 @@ const App = {
 
     this.modalPasteExcelTitle.textContent = `Pegar Planilla - ${dayInfo.name}`;
     this.pasteExcelTextarea.value = '';
+    this.state.currentParsedRows = [];
+    this.setRadioValue('pasteSector', 'salida');
     this.pasteAnalysisSummaryBar.style.display = 'none';
     this.pastePreviewContainer.style.display = 'none';
     this.pastePreviewTableBody.innerHTML = '';
@@ -1205,8 +1305,9 @@ const App = {
     });
 
     if (matchedCount > 0) {
+      const sectorLabel = this.getSectorLabel(this.getRadioValue('pasteSector', 'salida'));
       this.btnConfirmImportPaste.disabled = false;
-      this.btnConfirmImportPasteText.textContent = `Cargar ${matchedCount} Producto(s) al ${dayInfo.name}`;
+      this.btnConfirmImportPasteText.textContent = `Cargar ${matchedCount} Producto(s) a ${sectorLabel} - ${dayInfo.name}`;
     } else {
       this.btnConfirmImportPaste.disabled = true;
       this.btnConfirmImportPasteText.textContent = `Sin productos seleccionados para cargar`;
@@ -1257,6 +1358,22 @@ const App = {
     const products = window.appStore.getProducts();
     const norm = this.normalizeForMatch(cleanRaw);
     if (!norm) return null;
+
+    // 0. Alias conocidos de productos (nombres anteriores o variantes comunes)
+    const KNOWN_ALIASES = {
+      'pebte doble de jamon y queso': '11660',
+      'pebete doble de jamon y queso': '11660',
+      'sand. miga x 3': '2507',
+      'sand miga x 3': '2507',
+      'sand. paleta/queso pebete': '9772',
+      'sand paleta/queso pebete': '9772',
+      'sandw. pbt j-q': '2506',
+      'sandw pbt j-q': '2506'
+    };
+    if (KNOWN_ALIASES[norm]) {
+      const byAliasCode = products.find(p => p.code === KNOWN_ALIASES[norm]);
+      if (byAliasCode) return byAliasCode;
+    }
 
     // 1. Coincidencia directa por código numérico (ej: "22653")
     if (/^\d{3,6}$/.test(cleanRaw)) {
@@ -1511,22 +1628,23 @@ const App = {
 
     const dayKey = this.state.pastingToDay;
     const duplicateAction = this.pasteDuplicateActionSelect.value; // 'sum' | 'replace'
+    const sector = this.getRadioValue('pasteSector', 'salida');
     let addedCount = 0;
 
     matchedRows.forEach(row => {
-      const res = window.appStore.addProductToDay(dayKey, row.product.id, row.qty);
+      const res = window.appStore.addProductToDay(dayKey, row.product.id, row.qty, sector);
       if (res && res.alreadyExists) {
         if (duplicateAction === 'replace') {
-          res.updateQty(false); // sobrescribir cantidad
+          res.updateQty(false); // sobrescribir cantidad del sector
         } else {
-          res.updateQty(true);  // sumar cantidad
+          res.updateQty(true);  // sumar cantidad al sector
         }
       }
       addedCount++;
     });
 
     const dayInfo = window.stockCalculator.getDayInfo(dayKey);
-    this.showToast(`¡Se cargaron ${addedCount} producto(s) exitosamente al ${dayInfo.name}!`);
+    this.showToast(`¡Se cargaron ${addedCount} producto(s) en ${this.getSectorLabel(sector)} del ${dayInfo.name}!`);
     this.closeModal(this.modalPasteExcel);
   },
 
@@ -1557,6 +1675,7 @@ const App = {
               <strong>${this.escapeHtml(item.productName)}</strong>
               <div style="color: var(--text-muted); font-size: 0.78rem;">
                 ${item.productQty} unidades × ${this.formatBreadVal(item.breadsPerUnit)} pan(es)
+                <span style="margin-left: 4px;">(Cat. ${item.qtyCatering || 0} / Sal. ${item.qtySalida || 0})</span>
               </div>
             </div>
             <div style="font-weight: 700; color: var(--primary-text); font-size: 0.95rem;">
@@ -1706,15 +1825,20 @@ const App = {
   // ====================================================
   renderAdminProducts() {
     const query = (this.adminProductSearchInput.value || '').toLowerCase().trim();
+    const sectorFilter = this.state.adminSectorFilter || 'todos';
     const products = window.appStore.getProducts();
-    const filtered = products.filter(p => 
-      p.name.toLowerCase().includes(query) || (p.code && p.code.toLowerCase().includes(query))
-    );
+    const filtered = products.filter(p => {
+      const matchesText = p.name.toLowerCase().includes(query) || (p.code && p.code.toLowerCase().includes(query));
+      if (!matchesText) return false;
+      if (sectorFilter === 'todos') return true;
+      const s = window.appStore.getProductSector(p);
+      return s === sectorFilter || s === 'ambos';
+    });
 
     if (filtered.length === 0) {
       this.adminProductsTableBody.innerHTML = `
         <tr>
-          <td colspan="3" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+          <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">
             No hay productos que coincidan con la búsqueda.
           </td>
         </tr>
@@ -1743,6 +1867,7 @@ const App = {
               ${codeBadge}${this.escapeHtml(p.name)}
             </div>
           </td>
+          <td>${this.getSectorBadge(window.appStore.getProductSector(p))}</td>
           <td>
             <div class="recipe-tags-list">
               ${recipeTags || '<span style="color: var(--text-subtle); font-size: 0.8rem;">Sin panes asociados</span>'}
@@ -1805,6 +1930,7 @@ const App = {
       this.modalProductFormTitle.textContent = 'Modificar Producto';
       this.productFormId.value = prod.id;
       this.productFormName.value = prod.name;
+      if (this.productFormSector) this.productFormSector.value = window.appStore.getProductSector(prod);
 
       if (prod.recipe && prod.recipe.length > 0) {
         prod.recipe.forEach(r => this.addRecipeRow(r.breadId, r.qty));
@@ -1815,6 +1941,10 @@ const App = {
       this.modalProductFormTitle.textContent = 'Nuevo Producto';
       this.productFormId.value = '';
       this.productFormName.value = '';
+      if (this.productFormSector) {
+        const f = this.state.adminSectorFilter;
+        this.productFormSector.value = (f === 'catering' || f === 'salida') ? f : 'ambos';
+      }
       this.addRecipeRow();
     }
 
@@ -1884,11 +2014,12 @@ const App = {
     }
 
     try {
+      const sector = this.productFormSector ? this.productFormSector.value : 'ambos';
       if (id) {
-        window.appStore.updateProduct(id, name, recipe);
+        window.appStore.updateProduct(id, name, recipe, null, sector);
         this.showToast(`Producto "${name}" actualizado.`);
       } else {
-        window.appStore.addProduct(name, recipe);
+        window.appStore.addProduct(name, recipe, '', sector);
         this.showToast(`Producto "${name}" agregado con éxito.`);
       }
       this.closeModal(this.modalProductForm);
