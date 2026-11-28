@@ -1552,30 +1552,64 @@ class Store {
     return item;
   }
 
-  // Completa el catálogo guardado en el navegador con los datos oficiales:
-  // - productos oficiales que falten se agregan
-  // - productos oficiales sin código (o con espacios/tabs en el nombre) se corrigen
+  // Completa y repara el catálogo guardado en el navegador con los datos oficiales:
+  // - productos oficiales ausentes se agregan
+  // - productos con códigos viejos (ej: p_078 con 22617, p_079 con 22618) se actualizan a los oficiales (22474 y 22602)
+  // - se actualizan nombres, recetas y sectores oficiales
   syncOfficialCatalog(dataObj) {
     if (!dataObj || !Array.isArray(dataObj.products)) return;
     const official = INITIAL_DATA.products || [];
+
     official.forEach(op => {
       const officialCode = String(op.code || '').trim();
-      let stored = dataObj.products.find(p => p.id === op.id);
-      if (!stored && officialCode) {
+      let stored = null;
+
+      // 1. Buscar primero por código oficial exacto
+      if (officialCode) {
         stored = dataObj.products.find(p => String(p.code || '').trim() === officialCode);
       }
+
+      // 2. Si no se encontró por código, buscar por ID
       if (!stored) {
-        dataObj.products.push(JSON.parse(JSON.stringify(op)));
-        return;
+        const byId = dataObj.products.find(p => p.id === op.id);
+        if (byId) {
+          const byIdCode = String(byId.code || '').trim();
+          // Casos conocidos de actualización de catálogo oficial:
+          // Si el ID coincide y (no tiene código, o tenía el código viejo de esa ranura, o coincide el código)
+          if (!byIdCode || byIdCode === officialCode || 
+              (op.id === 'p_078' && byIdCode === '22617') || 
+              (op.id === 'p_079' && byIdCode === '22618')) {
+            stored = byId;
+          }
+        }
       }
-      if (!String(stored.code || '').trim() && officialCode) {
+
+      if (!stored) {
+        // No existe en localStorage: agregarlo asegurando ID único
+        const existsId = dataObj.products.some(p => p.id === op.id);
+        const itemToPush = JSON.parse(JSON.stringify(op));
+        if (existsId) {
+          itemToPush.id = this.generateId('p');
+        }
+        dataObj.products.push(itemToPush);
+      } else {
+        // Existe: sincronizar código, nombre oficial, receta y sector
         stored.code = officialCode;
+        stored.name = (op.name || stored.name || '').replace(/[\t\u00A0]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (Array.isArray(op.recipe) && op.recipe.length > 0) {
+          stored.recipe = JSON.parse(JSON.stringify(op.recipe));
+        }
+        stored.sector = op.sector || stored.sector || 'catering';
       }
-      if (typeof stored.name === 'string') {
-        stored.name = stored.name.replace(/[\t\u00A0]/g, ' ').replace(/\s+/g, ' ').trim();
+    });
+
+    // Limpieza general de nombres y códigos en todos los productos
+    dataObj.products.forEach(p => {
+      if (typeof p.name === 'string') {
+        p.name = p.name.replace(/[\t\u00A0]/g, ' ').replace(/\s+/g, ' ').trim();
       }
-      if (!Array.isArray(stored.recipe) || stored.recipe.length === 0) {
-        stored.recipe = JSON.parse(JSON.stringify(op.recipe || []));
+      if (p.code) {
+        p.code = String(p.code).trim();
       }
     });
   }

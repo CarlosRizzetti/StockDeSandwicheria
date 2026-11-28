@@ -852,13 +852,17 @@
         <div class="form-group">
           <label>Â¿A quÃ© sector corresponde esta planilla?</label>
           <div class="sector-toggle" id="pasteSectorToggle" role="radiogroup">
+            <label class="sector-option sector-option-auto">
+              <input type="radio" name="pasteSector" value="auto" checked>
+              <span>⚡ Automático por Catálogo</span>
+            </label>
             <label class="sector-option sector-option-catering">
               <input type="radio" name="pasteSector" value="catering">
-              <span>ðŸ½ï¸ Catering</span>
+              <span>🍽️ Solo Catering</span>
             </label>
             <label class="sector-option sector-option-salida">
-              <input type="radio" name="pasteSector" value="salida" checked>
-              <span>ðŸšš Salida</span>
+              <input type="radio" name="pasteSector" value="salida">
+              <span>🚚 Solo Salida</span>
             </label>
           </div>
           <span class="form-hint">Las cantidades pegadas se cargarÃ¡n en la columna del sector elegido.</span>
@@ -950,8 +954,8 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- Scripts en orden de dependencia -->
-  <script src="js/store.js?v=4.6"></script>
-  <script src="js/calculations.js?v=4.6"></script>
-  <script src="js/app.js?v=4.6"></script>
+  <script src="js/store.js?v=4.7"></script>
+  <script src="js/calculations.js?v=4.7"></script>
+  <script src="js/app.js?v=4.7"></script>
 </body>
 </html>
