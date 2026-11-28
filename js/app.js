@@ -1363,12 +1363,21 @@ const App = {
     const KNOWN_ALIASES = {
       'pebte doble de jamon y queso': '11660',
       'pebete doble de jamon y queso': '11660',
+      'pebete doble de paleta y queso': '11660',
+      'pebete doble de paleta y queso (planta)': '11660',
+      'pebte doble de paleta y queso (planta)': '11660',
+      'pbt jq (x2)': '11660',
+      'pbt jq (x2) (11660)': '11660',
       'sand. miga x 3': '2507',
       'sand miga x 3': '2507',
       'sand. paleta/queso pebete': '9772',
       'sand paleta/queso pebete': '9772',
       'sandw. pbt j-q': '2506',
-      'sandw pbt j-q': '2506'
+      'sandw pbt j-q': '2506',
+      'sand. paleta y queso': '2506',
+      'sand. paleta y queso (planta)': '2506',
+      'sand paleta y queso (planta)': '2506',
+      'sand. paleta/queso (planta)': '2506'
     };
     if (KNOWN_ALIASES[norm]) {
       const byAliasCode = products.find(p => p.code === KNOWN_ALIASES[norm]);
@@ -1483,6 +1492,7 @@ const App = {
 
       let matchedProduct = null;
       let qty = 0;
+      let explicitZero = false;
       let rawDesc = '';
       let productCellIndex = -1;
 
@@ -1490,31 +1500,41 @@ const App = {
         // Col 1: Cantidad | Col 2: Producto
         rawDesc = cleanCells[1];
         matchedProduct = this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[0].replace(/[^\d]/g, ''), 10) || 0;
+        qty = parseInt(cleanCells[0].replace(/[^\d]/g, ''), 10);
+        if (isNaN(qty)) qty = 0;
+        if (qty === 0 && cleanCells[0].includes('0')) explicitZero = true;
         productCellIndex = 1;
       } else if (mode === 'prod_qty' && cleanCells.length >= 2) {
         // Col 1: Producto | Col 2: Cantidad
         rawDesc = cleanCells[0];
         matchedProduct = this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[1].replace(/[^\d]/g, ''), 10) || 0;
+        qty = parseInt(cleanCells[1].replace(/[^\d]/g, ''), 10);
+        if (isNaN(qty)) qty = 0;
+        if (qty === 0 && cleanCells[1].includes('0')) explicitZero = true;
         productCellIndex = 0;
       } else if (mode === 'code_prod_qty' && cleanCells.length >= 3) {
         // Col 1: Código | Col 2: Producto | Col 3: Cantidad
         rawDesc = cleanCells[1];
         matchedProduct = this.findProductMatch(cleanCells[0]) || this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[2].replace(/[^\d]/g, ''), 10) || 0;
+        qty = parseInt(cleanCells[2].replace(/[^\d]/g, ''), 10);
+        if (isNaN(qty)) qty = 0;
+        if (qty === 0 && cleanCells[2].includes('0')) explicitZero = true;
         productCellIndex = 1;
       } else if (mode === 'qty_code_prod' && cleanCells.length >= 3) {
         // Col 1: Cantidad | Col 2: Código | Col 3: Producto
         rawDesc = cleanCells[2];
         matchedProduct = this.findProductMatch(cleanCells[1]) || this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[0].replace(/[^\d]/g, ''), 10) || 0;
+        qty = parseInt(cleanCells[0].replace(/[^\d]/g, ''), 10);
+        if (isNaN(qty)) qty = 0;
+        if (qty === 0 && cleanCells[0].includes('0')) explicitZero = true;
         productCellIndex = 2;
       } else if (mode === 'code_qty' && cleanCells.length >= 2) {
         // Col 1: Código | Col 2: Cantidad
         rawDesc = cleanCells[0];
         matchedProduct = this.findProductMatch(cleanCells[0]);
-        qty = parseInt(cleanCells[1].replace(/[^\d]/g, ''), 10) || 0;
+        qty = parseInt(cleanCells[1].replace(/[^\d]/g, ''), 10);
+        if (isNaN(qty)) qty = 0;
+        if (qty === 0 && cleanCells[1].includes('0')) explicitZero = true;
         productCellIndex = 0;
       } else {
         // MODO AUTO-DETECTAR INTELIGENTE (Por defecto)
@@ -1552,14 +1572,18 @@ const App = {
             const numMatch = cellTxt.match(/^\s*(\d+)\s*(?:u|un|unid|unidades)?\s*$/i);
             if (numMatch) {
               const val = parseInt(numMatch[1], 10);
-              if (val > 0) {
+              if (val === 0) {
+                explicitZero = true;
+                qty = 0;
+                break;
+              } else if (val > 0) {
                 qty = val;
                 break;
               }
             }
           }
 
-          if (qty === 0) {
+          if (qty === 0 && !explicitZero) {
             for (let i = 0; i < cleanCells.length; i++) {
               if (i === productCellIndex) continue;
               const cellTxt = cleanCells[i];
@@ -1576,7 +1600,7 @@ const App = {
           }
         }
 
-        if (qty === 0) {
+        if (qty === 0 && !explicitZero) {
           const startNum = trimmed.match(/^(\d+)\s+(.+)$/);
           if (startNum && matchedProduct) {
             qty = parseInt(startNum[1], 10) || 1;
@@ -1595,7 +1619,7 @@ const App = {
         parsedRows.push({
           lineIndex: index + 1,
           rawDesc,
-          qty: qty > 0 ? qty : 1,
+          qty: explicitZero ? 0 : (qty > 0 ? qty : 1),
           matched: true,
           product: matchedProduct,
           manualSelectedId: null
@@ -1605,7 +1629,7 @@ const App = {
         parsedRows.push({
           lineIndex: index + 1,
           rawDesc,
-          qty: qty > 0 ? qty : 1,
+          qty: explicitZero ? 0 : (qty > 0 ? qty : 1),
           matched: false,
           product: null,
           manualSelectedId: null
@@ -1632,7 +1656,14 @@ const App = {
     let addedCount = 0;
 
     matchedRows.forEach(row => {
-      const res = window.appStore.addProductToDay(dayKey, row.product.id, row.qty, sector);
+      const quantity = Math.max(0, parseInt(row.qty, 10) || 0);
+      if (quantity === 0) {
+        if (duplicateAction === 'replace') {
+          window.appStore.updateProductDayQty(dayKey, row.product.id, 0, sector);
+        }
+        return;
+      }
+      const res = window.appStore.addProductToDay(dayKey, row.product.id, quantity, sector);
       if (res && res.alreadyExists) {
         if (duplicateAction === 'replace') {
           res.updateQty(false); // sobrescribir cantidad del sector
