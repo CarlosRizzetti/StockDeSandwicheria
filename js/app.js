@@ -1524,21 +1524,28 @@ const App = {
       const trimmed = line.trim();
       if (!trimmed) return;
 
-      // Detectar si la fila es un encabezado
-      const lower = trimmed.toLowerCase();
-      const isHeader = headerKeywords.some(kw => {
-        const re = new RegExp(`(^|[\\t;,\\s])${kw}([\\t;,\\s]|$)`, 'i');
-        return re.test(lower);
-      });
-      if (isHeader && !this.findProductMatch(trimmed)) {
+      // Detectar si la fila es un encabezado: solo si ALGUNA celda es exactamente
+      // una palabra de encabezado (ej: "Producto", "Cantidad", "Artículo") y la fila
+      // no contiene números ni productos reconocibles. (Antes, cualquier fila con la
+      // palabra "pan" — ej: "Pan brioche" — se descartaba por error.)
+      const headerCells = trimmed.split(/\t|;/).map(c => this.normalizeForMatch(c));
+      const isHeader = headerCells.some(c => headerKeywords.includes(c)) &&
+        !headerCells.some(c => /^\d+$/.test(c)) &&
+        !this.findProductMatch(trimmed);
+      if (isHeader) {
         return; // Omitir encabezados como "Cantidad \t Producto"
       }
 
-      // Separadores: Tabulador, Punto y coma, 2 o más espacios, o Coma fuera de comillas
+      // Separadores: Tabulador, Punto y coma, 2 o más espacios, o Coma (solo si no hay paréntesis)
       let rawCells = trimmed.split('\t');
       if (rawCells.length < 2) rawCells = trimmed.split(';');
       if (rawCells.length < 2) rawCells = trimmed.split(/\s{2,}/);
-      if (rawCells.length < 2) rawCells = trimmed.split(',');
+      if (rawCells.length < 2 && !trimmed.includes('(')) rawCells = trimmed.split(',');
+      // Una sola celda con cantidad al final separada por espacio: "Nombre (22602) 6"
+      if (rawCells.length < 2) {
+        const tailQty = trimmed.match(/^(.*\S)\s+(\d{1,4})$/);
+        if (tailQty) rawCells = [tailQty[1], tailQty[2]];
+      }
 
       // Limpiar comillas exteriores que pone Excel en cada celda
       const cleanCells = rawCells

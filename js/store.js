@@ -1505,6 +1505,7 @@ class Store {
           }
         });
       }
+      this.syncOfficialCatalog(parsed);
       this.migrateSectors(parsed);
       this.saveToStorage(parsed);
       return parsed;
@@ -1549,6 +1550,34 @@ class Store {
     item.qtySalida = Math.max(0, parseInt(item.qtySalida, 10) || 0);
     item.qty = item.qtyCatering + item.qtySalida;
     return item;
+  }
+
+  // Completa el catálogo guardado en el navegador con los datos oficiales:
+  // - productos oficiales que falten se agregan
+  // - productos oficiales sin código (o con espacios/tabs en el nombre) se corrigen
+  syncOfficialCatalog(dataObj) {
+    if (!dataObj || !Array.isArray(dataObj.products)) return;
+    const official = INITIAL_DATA.products || [];
+    official.forEach(op => {
+      const officialCode = String(op.code || '').trim();
+      let stored = dataObj.products.find(p => p.id === op.id);
+      if (!stored && officialCode) {
+        stored = dataObj.products.find(p => String(p.code || '').trim() === officialCode);
+      }
+      if (!stored) {
+        dataObj.products.push(JSON.parse(JSON.stringify(op)));
+        return;
+      }
+      if (!String(stored.code || '').trim() && officialCode) {
+        stored.code = officialCode;
+      }
+      if (typeof stored.name === 'string') {
+        stored.name = stored.name.replace(/[\t\u00A0]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+      if (!Array.isArray(stored.recipe) || stored.recipe.length === 0) {
+        stored.recipe = JSON.parse(JSON.stringify(op.recipe || []));
+      }
+    });
   }
 
   migrateSectors(dataObj) {
