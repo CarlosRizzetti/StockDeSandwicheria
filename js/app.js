@@ -1,4 +1,4 @@
-/**
+﻿/**
  * app.js - Controlador principal de interfaz y eventos
  * Aplicación de Control de Stock de Panes
  */
@@ -121,6 +121,8 @@ const App = {
     this.daySelectedProductRecipe = document.getElementById('daySelectedProductRecipe');
     this.dayDuplicateWarning = document.getElementById('dayDuplicateWarning');
     this.dayDuplicateWarningText = document.getElementById('dayDuplicateWarningText');
+    this.daySectorWarning = document.getElementById('daySectorWarning');
+    this.daySectorWarningText = document.getElementById('daySectorWarningText');
     this.dayProductQtyInput = document.getElementById('dayProductQtyInput');
     this.btnConfirmAddDayProduct = document.getElementById('btnConfirmAddDayProduct');
 
@@ -190,6 +192,9 @@ const App = {
     this.pasteMatchedCount = document.getElementById('pasteMatchedCount');
     this.pasteUnmatchedBadge = document.getElementById('pasteUnmatchedBadge');
     this.pasteUnmatchedCount = document.getElementById('pasteUnmatchedCount');
+    this.pasteBlockedBadge = document.getElementById('pasteBlockedBadge');
+    this.pasteBlockedCount = document.getElementById('pasteBlockedCount');
+    this.pasteSectorValidationHint = document.getElementById('pasteSectorValidationHint');
     this.pastePreviewContainer = document.getElementById('pastePreviewContainer');
     this.pastePreviewTableBody = document.getElementById('pastePreviewTableBody');
     this.btnConfirmImportPaste = document.getElementById('btnConfirmImportPaste');
@@ -272,15 +277,18 @@ const App = {
     // Cambio de sector en el modal de agregar producto (actualiza aviso de duplicado)
     if (this.dayProductSectorToggle) {
       this.dayProductSectorToggle.addEventListener('change', () => {
-        if (this.state.selectedProductToAdd) this.updateDayDuplicateWarning();
+        if (this.state.selectedProductToAdd) {
+          this.updateDayDuplicateWarning();
+        }
       });
     }
 
-    // Cambio de sector en el modal de pegar planilla (actualiza textos del botón)
+    // Cambio de sector en el modal de pegar planilla (re-parsea con el sector activo y actualiza validación)
     if (this.pasteSectorToggle) {
       this.pasteSectorToggle.addEventListener('change', () => {
-        if (this.state.pastingToDay && (this.state.currentParsedRows || []).length > 0) {
-          this.renderPastePreviewRows(window.stockCalculator.getDayInfo(this.state.pastingToDay));
+        this.updatePasteSectorHint();
+        if (this.state.pastingToDay) {
+          this.handlePasteInputChange();
         }
       });
     }
@@ -583,7 +591,7 @@ const App = {
                 </button>
               ` : ''}
 
-              <button class="btn btn-outline btn-sm btn-paste-day-table" data-day="${day.key}" title="Pegar contenido copiado de Excel o planilla">
+              <button class="btn btn-outline btn-sm btn-paste-day-table" data-day="${day.key}" data-sector="catering" title="Pegar planilla desde Excel (Catering)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
                   <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
@@ -624,7 +632,7 @@ const App = {
                       <button class="btn btn-outline btn-sm btn-add-day-prod" data-day="${day.key}">
                         + Agregar manual
                       </button>
-                      <button class="btn btn-primary btn-sm btn-paste-day-table" data-day="${day.key}">
+                      <button class="btn btn-primary btn-sm btn-paste-day-table" data-day="${day.key}" data-sector="catering">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
                           <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
@@ -638,8 +646,11 @@ const App = {
                     <thead>
                       <tr>
                         <th>Producto</th>
-                        <th class="col-qty col-qty-catering" title="Cantidad para Catering">Catering</th>
-                        <th class="col-qty col-qty-salida" title="Cantidad para Salida">Salida</th>
+                        <th class="col-qty col-qty-catering" title="Cantidad para Catering">
+                          Catering
+                          <button type="button" class="btn-paste-col-header btn-paste-catering-col" data-day="${day.key}" title="Pegar planilla en Catering">📋</button>
+                        </th>
+                        <th class="col-qty col-qty-salida" title="Cantidad para Salida">Salida <button type="button" class="btn-paste-col-header btn-paste-salida-col" data-day="${day.key}" title="Pegar planilla en Salida">📋</button></th>
                         <th style="text-align: right; width: 44px;">Acción</th>
                       </tr>
                     </thead>
@@ -791,7 +802,24 @@ const App = {
     this.daysCardsContainer.querySelectorAll('.btn-paste-day-table').forEach(btn => {
       btn.addEventListener('click', () => {
         const dayKey = btn.getAttribute('data-day');
-        this.openPasteExcelModal(dayKey);
+        const sector = btn.getAttribute('data-sector') || 'catering';
+        this.openPasteExcelModal(dayKey, sector);
+      });
+    });
+
+    this.daysCardsContainer.querySelectorAll('.btn-paste-catering-col').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dayKey = btn.getAttribute('data-day');
+        this.openPasteExcelModal(dayKey, 'catering');
+      });
+    });
+
+    this.daysCardsContainer.querySelectorAll('.btn-paste-salida-col').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dayKey = btn.getAttribute('data-day');
+        this.openPasteExcelModal(dayKey, 'salida');
       });
     });
 
@@ -992,9 +1020,10 @@ const App = {
 
     this.dayProductSearchInput.value = '';
     this.dayProductQtyInput.value = '10';
-    this.setRadioValue('dayProductSector', 'salida');
+    this.setRadioValue('dayProductSector', 'catering');
     this.daySelectedProductInfo.style.display = 'none';
     this.dayDuplicateWarning.style.display = 'none';
+    if (this.daySectorWarning) this.daySectorWarning.style.display = 'none';
     this.btnConfirmAddDayProduct.disabled = true;
 
     this.filterDayProductSearchResults('');
@@ -1077,7 +1106,7 @@ const App = {
   updateDayDuplicateWarning() {
     const product = this.state.selectedProductToAdd;
     if (!product) return;
-    const sector = this.getRadioValue('dayProductSector', 'salida');
+    const sector = this.getRadioValue('dayProductSector', 'catering');
     const sectorLabel = this.getSectorLabel(sector);
     const dayPlan = window.appStore.getDayPlan(this.state.addingToDay);
     const existing = dayPlan.find(item => item.productId === product.id);
@@ -1140,14 +1169,15 @@ const App = {
   // ====================================================
   // MODAL: PEGAR TABLA DE EXCEL / CUADRO
   // ====================================================
-  openPasteExcelModal(dayKey) {
+  openPasteExcelModal(dayKey, initialSector = 'catering') {
     this.state.pastingToDay = dayKey;
     const dayInfo = window.stockCalculator.getDayInfo(dayKey);
 
     this.modalPasteExcelTitle.textContent = `Pegar Planilla - ${dayInfo.name}`;
     this.pasteExcelTextarea.value = '';
     this.state.currentParsedRows = [];
-    this.setRadioValue('pasteSector', 'auto');
+    this.setRadioValue('pasteSector', initialSector);
+    this.updatePasteSectorHint();
     this.pasteAnalysisSummaryBar.style.display = 'none';
     this.pastePreviewContainer.style.display = 'none';
     this.pastePreviewTableBody.innerHTML = '';
@@ -1158,10 +1188,30 @@ const App = {
     setTimeout(() => this.pasteExcelTextarea.focus(), 150);
   },
 
+  updatePasteSectorHint() {
+    if (!this.pasteSectorValidationHint) return;
+    const sector = this.getRadioValue('pasteSector', 'catering');
+    const label = this.getSectorLabel(sector);
+    this.pasteSectorValidationHint.style.display = 'block';
+    this.pasteSectorValidationHint.className = 'paste-sector-validation-hint ' + sector;
+    if (sector === 'salida') {
+      const salidaProds = window.appStore.getSalidaProducts();
+      this.pasteSectorValidationHint.innerHTML = `
+        <strong>🔍 Buscando en Tabla Salida (${salidaProds.length} productos):</strong> Se buscará y cargará únicamente entre los productos de Salida.
+      `;
+    } else {
+      const cateringProds = window.appStore.getCateringProducts();
+      this.pasteSectorValidationHint.innerHTML = `
+        <strong>🔍 Buscando en Tabla Catering (${cateringProds.length} productos):</strong> Se buscará y cargará únicamente entre los productos de Catering. Los productos de Salida (como Planta) están separados y no intervienen.
+      `;
+    }
+  },
+
   handlePasteInputChange() {
     const text = this.pasteExcelTextarea.value;
     const dayKey = this.state.pastingToDay;
     const dayInfo = dayKey ? window.stockCalculator.getDayInfo(dayKey) : { name: 'Día' };
+    const sectorChoice = this.getRadioValue('pasteSector', 'catering');
 
     if (!text || !text.trim()) {
       this.state.currentParsedRows = [];
@@ -1173,7 +1223,7 @@ const App = {
       return;
     }
 
-    const result = this.parsePastedText(text);
+    const result = this.parsePastedText(text, sectorChoice);
     this.state.currentParsedRows = result.rows;
 
     this.renderPastePreviewRows(dayInfo);
@@ -1183,15 +1233,21 @@ const App = {
     const rows = this.state.currentParsedRows || [];
     const matchedCount = rows.filter(r => r.matched && r.product).length;
     const unmatchedCount = rows.filter(r => !r.matched || !r.product).length;
+    const sectorChoice = this.getRadioValue('pasteSector', 'catering');
+    const targetProducts = window.appStore.getProductsBySector(sectorChoice);
 
     this.pasteAnalysisSummaryBar.style.display = 'flex';
     this.pasteMatchedCount.textContent = matchedCount;
 
     if (unmatchedCount > 0) {
       this.pasteUnmatchedBadge.style.display = 'inline-flex';
-      this.pasteUnmatchedCount.textContent = `${unmatchedCount} pendientes`;
+      this.pasteUnmatchedCount.textContent = `${unmatchedCount} no coinciden en ${sectorChoice === 'salida' ? 'Salida' : 'Catering'} (se omitirán)`;
     } else {
       this.pasteUnmatchedBadge.style.display = 'none';
+    }
+
+    if (this.pasteBlockedBadge) {
+      this.pasteBlockedBadge.style.display = 'none';
     }
 
     if (rows.length === 0) {
@@ -1203,8 +1259,6 @@ const App = {
     }
 
     this.pastePreviewContainer.style.display = 'block';
-
-    const allProducts = window.appStore.getProducts();
 
     let html = '';
     rows.forEach((r, index) => {
@@ -1224,13 +1278,13 @@ const App = {
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
                 <div>
                   <strong style="color: var(--text-main); font-size: 0.85rem;">
-                    ${r.product.code ? `<span class="product-code-badge" style="margin-right: 4px;">#${this.escapeHtml(r.product.code)}</span>` : ''}
                     ${this.escapeHtml(r.product.name)}
                   </strong>
                   <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 2px;">
                     <span class="badge-tag" style="font-size: 0.68rem; font-weight: 600; padding: 1px 5px; border-radius: 4px; ${r.product.sector === 'salida' ? 'background: #e0f2fe; color: #0369a1;' : 'background: #fef3c7; color: #92400e;'}">
                       ${r.product.sector === 'salida' ? '🚚 Salida' : '🍽️ Catering'}
                     </span>
+                    ${r.product.code ? `<span style="font-size: 0.72rem; color: var(--text-muted);">[Cód: ${this.escapeHtml(r.product.code)}]</span>` : ''}
                     <span style="font-size: 0.72rem; color: var(--text-muted);">${this.escapeHtml(recipeSummary)}</span>
                   </div>
                 </div>
@@ -1238,25 +1292,44 @@ const App = {
                   Cambiar
                 </button>
               </div>
-            ` : `
-              <div>
-                <select class="form-control form-control-sm select-manual-match" data-row-index="${index}" style="font-size: 0.78rem; border-color: #f59e0b; background-color: #fffbeb;">
-                  <option value="">⚠️ Asignar producto del catálogo...</option>
-                  ${allProducts.map(p => `
-                    <option value="${p.id}" ${r.manualSelectedId === p.id ? 'selected' : ''}>
-                      ${p.code ? `[${p.code}] ` : ''}${this.escapeHtml(p.name)} (${p.sector === 'salida' ? 'Salida' : 'Catering'})
-                    </option>
-                  `).join('')}
-                </select>
-                <div style="font-size: 0.7rem; color: #b45309; margin-top: 2px;">Selecciona el producto si deseas incluirlo</div>
-              </div>
-            `}
+            ` : (() => {
+              const otherSector = sectorChoice === 'catering' ? 'salida' : 'catering';
+              const matchOther = this.findProductMatch(r.rawDesc, otherSector);
+              if (matchOther) {
+                return `
+                  <div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: #f0f9ff; border: 1px solid #bae6fd; padding: 4px 8px; border-radius: 4px;">
+                      <div>
+                        <strong style="color: #0369a1; font-size: 0.8rem;">⚠️ Pertenece a ${otherSector === 'salida' ? 'Salida' : 'Catering'}:</strong>
+                        <span style="font-size: 0.8rem; color: #0c4a6e;">${this.escapeHtml(matchOther.name)} [Cód: ${this.escapeHtml(matchOther.code)}]</span>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline btn-quick-switch-sector" data-sector="${otherSector}" style="font-size: 0.72rem; padding: 2px 6px; white-space: nowrap;">
+                        Cambiar a Tabla ${otherSector === 'salida' ? 'Salida' : 'Catering'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }
+              return `
+                <div>
+                  <select class="form-control form-control-sm select-manual-match" data-row-index="${index}" style="font-size: 0.78rem; border-color: #f59e0b; background-color: #fffbeb;">
+                    <option value="">⚠️ No coincide en ${sectorChoice === 'salida' ? 'Salida' : 'Catering'}. Seleccionar manualmente...</option>
+                    ${targetProducts.map(p => `
+                      <option value="${p.id}" ${r.manualSelectedId === p.id ? 'selected' : ''}>
+                        ${p.code ? '[' + this.escapeHtml(p.code) + '] ' : ''}${this.escapeHtml(p.name)}
+                      </option>
+                    `).join('')}
+                  </select>
+                  <div style="font-size: 0.7rem; color: #b45309; margin-top: 2px;">Solo se cargará si se asigna un producto de ${sectorChoice === 'salida' ? 'Salida' : 'Catering'}</div>
+                </div>
+              `;
+            })()}
           </td>
           <td style="text-align: right; vertical-align: middle;">
             ${r.matched ? `
-              <span class="badge-tag-matched" style="font-size: 0.72rem;">✓ Listo</span>
+              <span class="badge-tag-matched" style="font-size: 0.72rem;">✓ Reconocido</span>
             ` : `
-              <span class="badge-tag-unmatched" style="font-size: 0.72rem;">Pendiente</span>
+              <span class="badge-tag-unmatched" style="font-size: 0.72rem;">No coincide</span>
             `}
           </td>
         </tr>
@@ -1286,6 +1359,16 @@ const App = {
       });
     });
 
+    // Botón para cambiar rápidamente al sector correspondiente de la fila
+    this.pastePreviewTableBody.querySelectorAll('.btn-quick-switch-sector').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget.getAttribute('data-sector');
+        this.setRadioValue('pasteSector', target);
+        this.updatePasteSectorHint();
+        this.handlePasteInputChange();
+      });
+    });
+
     // Botón para cambiar producto ya asignado
     this.pastePreviewTableBody.querySelectorAll('.btn-change-row-product').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1310,15 +1393,12 @@ const App = {
     });
 
     if (matchedCount > 0) {
-      const sectorChoice = this.getRadioValue('pasteSector', 'auto');
-      const sectorLabel = sectorChoice === 'auto' 
-        ? 'sus sectores automáticos' 
-        : this.getSectorLabel(sectorChoice);
+      const sectorLabel = this.getSectorLabel(sectorChoice);
       this.btnConfirmImportPaste.disabled = false;
       this.btnConfirmImportPasteText.textContent = `Cargar ${matchedCount} Producto(s) a ${sectorLabel} - ${dayInfo.name}`;
     } else {
       this.btnConfirmImportPaste.disabled = true;
-      this.btnConfirmImportPasteText.textContent = `Sin productos seleccionados para cargar`;
+      this.btnConfirmImportPasteText.textContent = `Sin productos reconocidos para cargar`;
     }
   },
 
@@ -1331,19 +1411,11 @@ const App = {
       .replace(/\u2026/g, '...')          // elipsis a tres puntos
       .replace(/[¨´`^]/g, '')             // dieresis o acentos flotantes
       .replace(/\u00A0/g, ' ')            // espacios no separables
-      .replace(/\s+/g, ' ')
+      .replace(/\s+/g, ' ')               // colapsar espacios múltiples
       .trim()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")    // acentos
-      .toLowerCase()
-      .replace(/\bburguer\b/g, 'burger');
-  },
-
-  getBaseProductName(name) {
-    const norm = this.normalizeForMatch(name);
-    // Eliminar contenido entre paréntesis o corchetes
-    const base = norm.replace(/\([^\)]*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
-    return base;
+      .toLowerCase();
   },
 
   standardizePunctuation(text) {
@@ -1359,183 +1431,128 @@ const App = {
       .trim();
   },
 
-  findProductMatch(rawText) {
+  // Búsqueda en la tabla correspondiente al sector (Catering o Salida)
+  findProductMatch(rawText, targetSector = 'catering') {
     if (!rawText) return null;
     const cleanRaw = (rawText.toString() || '').trim().replace(/^["']+|["']+$/g, '').trim();
     if (!cleanRaw) return null;
 
-    const products = window.appStore.getProducts();
     const norm = this.normalizeForMatch(cleanRaw);
     if (!norm) return null;
 
-    // 0. Alias conocidos de productos (nombres anteriores o variantes comunes)
-    const KNOWN_ALIASES = {
-      // Pebetes y Sandwiches de Salida
-      'pebte doble de jamon y queso': '11660',
-      'pebete doble de jamon y queso': '11660',
-      'pebete doble de paleta y queso': '11660',
-      'pebete doble de paleta y queso (planta)': '11660',
-      'pebte doble de paleta y queso (planta)': '11660',
-      'pbt jq (x2)': '11660',
-      'pbt jq (x2) (11660)': '11660',
-      'sandw. pbt j-q (x2)': '11660',
-      'sandw. pbt j-q [x2]': '11660',
-      'sandw. pbt j-q (x2) (11660)': '11660',
-      'sandw. pbt j-q [x2] (11660)': '11660',
-      'sandw pbt j-q [x2] (11660)': '11660',
-      'sandw pbt j-q (x2) (11660)': '11660',
-      'sandw pbt j-q (x2)': '11660',
-      'sandw pbt j-q [x2]': '11660',
-      'sandw. pbt j-q': '2506',
-      'sandw. pbt j-q (2506)': '2506',
-      'sandw pbt j-q (2506)': '2506',
-      'sandw pbt j-q': '2506',
-      'sand. paleta y queso': '2506',
-      'sand. paleta y queso (planta)': '2506',
-      'sand paleta y queso (planta)': '2506',
-      'sand. paleta/queso (planta)': '2506',
-      'sand. miga x 3': '2507',
-      'sand miga x 3': '2507',
-      'sand. paleta/queso pebete': '9772',
-      'sand paleta/queso pebete': '9772',
-      'sandw. miga [x 5]': '11688',
-      'sandw miga [x 5]': '11688',
-      'sandw. miga (x 5)': '11688',
-      'sandw miga x 5': '11688',
-      'sandw. miga x 5 cinco (termosellado) (meli)': '22570',
-      'sandw. miga x 2 (termosellado) (meli)': '22652',
+    // Solo busca en la tabla de productos del sector indicado
+    const targetProducts = window.appStore.getProductsBySector(targetSector);
 
-      // Dibu (22474)
-      'sandw. burguer dibu': '22474',
-      'sandw. burger dibu': '22474',
-      'sandw burguer dibu': '22474',
-      'sandw burger dibu': '22474',
-      'sandwich burguer dibu': '22474',
-      'sandwich burger dibu': '22474',
-      'sand burguer dibu': '22474',
-      'sand burger dibu': '22474',
-      'burguer dibu': '22474',
-      'burger dibu': '22474',
-      'dibu': '22474',
-
-      // Mc Fernandez (22602)
-      'sandw. burger mc fernandez': '22602',
-      'sandw. burguer mc fernandez': '22602',
-      'sandw burger mc fernandez': '22602',
-      'sandw burguer mc fernandez': '22602',
-      'sandwich burger mc fernandez': '22602',
-      'sandwich burguer mc fernandez': '22602',
-      'sand burger mc fernandez': '22602',
-      'sand burguer mc fernandez': '22602',
-      'burger mc fernandez': '22602',
-      'burguer mc fernandez': '22602',
-      'mc fernandez': '22602',
-      'fernandez': '22602',
-
-      // Mc Alvarez (22603)
-      'sandw. burger mc alvarez': '22603',
-      'sandw. burguer mc alvarez': '22603',
-      'burger mc alvarez': '22603',
-      'burguer mc alvarez': '22603',
-      'mc alvarez': '22603',
-
-      // McAllister (22590)
-      'sandw. burger mcallister': '22590',
-      'sandw. burguer mcallister': '22590',
-      'burger mcallister': '22590',
-      'burguer mcallister': '22590',
-      'mcallister': '22590',
-
-      // G.O.A.T. (22626)
-      'sandw. burger g.o.a.t.': '22626',
-      'sandw. burguer g.o.a.t.': '22626',
-      'burger goat': '22626',
-      'burguer goat': '22626',
-      'goat': '22626'
-    };
-    if (KNOWN_ALIASES[norm]) {
-      const byAliasCode = products.find(p => p.code === KNOWN_ALIASES[norm]);
-      if (byAliasCode) return byAliasCode;
+    // 1. Coincidencia prioritaria por código de producto si la celda es solo dígitos
+    if (/^\d{3,6}$/.test(cleanRaw)) {
+      const byCode = targetProducts.find(p => p.code && String(p.code).trim() === cleanRaw);
+      if (byCode) return byCode;
     }
 
-    // 0.1. Coincidencia directa por código numérico entre paréntesis o corchetes en cualquier parte del texto: ej "(22474)" o "[22602]"
-    const allParenCodes = [...cleanRaw.matchAll(/(?:\[|\()(\d{3,6})(?:\]|\))/g)];
-    if (allParenCodes.length > 0) {
-      // Buscar de atrás hacia adelante (el código de producto suele ser el último paréntesis)
-      for (let i = allParenCodes.length - 1; i >= 0; i--) {
-        const code = allParenCodes[i][1];
-        const byCode = products.find(p => p.code === code);
-        if (byCode) return byCode;
+    // 2. Coincidencia por códigos numéricos entre paréntesis: ej: (2506), (11660), (22653)
+    const parenMatches = [...cleanRaw.matchAll(/\((\d{3,6})\)/g)];
+    const parenCodes = parenMatches.map(m => m[1]);
+    for (const code of parenCodes) {
+      const byCode = targetProducts.find(p => p.code && String(p.code).trim() === code);
+      if (byCode) return byCode;
+    }
+
+    // 3. Coincidencia por código al inicio: ej: "22653 BAGEL..." o "22653 - BAGEL..."
+    const startCode = cleanRaw.match(/^(\d{3,6})\s*[-–:]?\s+(.+)$/);
+    if (startCode) {
+      const byStartCode = targetProducts.find(p => p.code && String(p.code).trim() === startCode[1]);
+      if (byStartCode) return byStartCode;
+    }
+
+    // Si la descripción traía un código numérico explícito y ese código NO pertenece a este sector,
+    // NO forzar coincidencia aproximada con otro producto distinto de este sector.
+    if (parenCodes.length > 0) {
+      const existsInCurrentSector = targetProducts.some(p => p.code && parenCodes.includes(String(p.code).trim()));
+      if (!existsInCurrentSector) {
+        const allOtherProducts = window.appStore.getProducts();
+        const belongsToOtherSector = allOtherProducts.some(p => 
+          p.code && parenCodes.includes(String(p.code).trim()) && p.sector !== targetSector
+        );
+        if (belongsToOtherSector) {
+          return null; // Omitir para evitar asignar un producto de Salida a Catering o viceversa
+        }
       }
     }
 
-    // 1. Coincidencia directa por código numérico (ej: "22653")
-    if (/^\d{3,6}$/.test(cleanRaw)) {
-      const byCode = products.find(p => p.code === cleanRaw);
-      if (byCode) return byCode;
+    // 4. Coincidencia exacta por nombre normalizado (sin distinguir mayúsculas ni acentos)
+    const exactName = targetProducts.find(p => this.normalizeForMatch(p.name) === norm);
+    if (exactName) return exactName;
+
+    // 5. Coincidencia con puntuación y paréntesis estandarizados
+    const std = this.standardizePunctuation(cleanRaw);
+    const stdMatch = targetProducts.find(p => this.standardizePunctuation(p.name) === std);
+    if (stdMatch) return stdMatch;
+
+    // 6. Reglas específicas para Catering vs Salida (Pebetes vs Planta)
+    if (targetSector === 'catering') {
+      // Si la descripción menciona "(planta)", pertenece a Salida, NO a Catering
+      if (norm.includes('planta')) {
+        return null;
+      }
+      if (norm.includes('pbt j-q (x2)') || norm.includes('(11660)') || (norm.includes('pbt j-q') && (norm.includes('x2') || norm.includes('doble')))) {
+        const prod11660 = targetProducts.find(p => String(p.code).trim() === '11660' || p.id === 'p_199');
+        if (prod11660) return prod11660;
+      }
+      if (norm.includes('pbt j-q (2506)') || norm.includes('sandw. pbt j-q') || norm.includes('pbt j-q') || norm.includes('(2506)')) {
+        const prod2506 = targetProducts.find(p => String(p.code).trim() === '2506' || p.id === 'p_198');
+        if (prod2506) return prod2506;
+      }
+    } else if (targetSector === 'salida') {
+      // Si dice "pbt j-q" sin decir planta, pertenece a Catering, no a Salida
+      if (norm.includes('pbt j-q') && !norm.includes('planta')) {
+        return null;
+      }
+      // 1. Pebete Doble de Paleta y Queso (Planta) [11660]
+      if (norm.includes('pebete doble') || norm.includes('pbt doble') || (norm.includes('doble') && norm.includes('planta')) || norm.includes('11660')) {
+        const prodPebetePlanta = targetProducts.find(p => p.id === 'p_021' || String(p.code).trim() === '11660');
+        if (prodPebetePlanta) return prodPebetePlanta;
+      }
+      // 2. Sand. Paleta y Queso (Planta) [2506]
+      if (norm.includes('sand. paleta') || (norm.includes('paleta') && norm.includes('planta')) || norm.includes('2506')) {
+        const prodPlanta = targetProducts.find(p => p.id === 'p_097' || String(p.code).trim() === '2506');
+        if (prodPlanta) return prodPlanta;
+      }
     }
 
-    // 2. Coincidencia exacta de nombre completo normalizado
-    const byExactName = products.find(p => this.normalizeForMatch(p.name) === norm);
-    if (byExactName) return byExactName;
-
-    // 3. Coincidencia con puntuación y paréntesis estandarizados
-    const stdPunct = this.standardizePunctuation(cleanRaw);
-    const byStdPunct = products.find(p => this.standardizePunctuation(p.name) === stdPunct);
-    if (byStdPunct) return byStdPunct;
-
-    // 4. Código numérico en prefijo ("22653 - Nombre" o "22653 Nombre" o "[22653] Nombre")
-    const prefixMatch = cleanRaw.match(/^(?:\[|\()?(\d{3,6})(?:\]|\))?[\s\-_:]+(.+)$/);
-    if (prefixMatch) {
-      const code = prefixMatch[1];
-      const descNorm = this.normalizeForMatch(prefixMatch[2]);
-      const byCode = products.find(p => p.code === code);
-      if (byCode) return byCode;
-      const byDesc = products.find(p => this.normalizeForMatch(p.name) === descNorm);
-      if (byDesc) return byDesc;
-    }
-
-    // 5. Código numérico en sufijo ("Nombre (22653)" o "Nombre 22653")
-    const suffixMatch = cleanRaw.match(/^(.+?)[\s\-_:\(]+(\d{3,6})\)?$/);
-    if (suffixMatch) {
-      const code = suffixMatch[2];
-      const byCode = products.find(p => p.code === code);
-      if (byCode) return byCode;
-    }
-
-    // 6. Coincidencia por Nombre Base (sin especificaciones en paréntesis de ingredientes/empaque)
-    const queryBase = this.getBaseProductName(cleanRaw);
-    if (queryBase.length >= 4) {
-      const byBaseExact = products.find(p => this.getBaseProductName(p.name) === queryBase);
-      if (byBaseExact) return byBaseExact;
-
-      const byPrefix = products.find(p => {
-        const prodBase = this.getBaseProductName(p.name);
-        return (prodBase && prodBase.startsWith(queryBase)) || 
-               (this.normalizeForMatch(p.name).startsWith(queryBase));
+    // 7. Coincidencia por nombre base (removiendo detalles secundarios entre paréntesis como TERMOSELLADO, MELI, etc.)
+    const getBaseName = (str) => this.normalizeForMatch((str || '').replace(/\([^)]*\)/g, ' '));
+    const baseClean = getBaseName(cleanRaw);
+    if (baseClean.length >= 5) {
+      const baseMatch = targetProducts.find(p => {
+        const pBase = getBaseName(p.name);
+        return pBase === baseClean || (pBase.length >= 6 && (pBase.startsWith(baseClean) || baseClean.startsWith(pBase)));
       });
-      if (byPrefix) return byPrefix;
+      if (baseMatch) return baseMatch;
     }
 
-    // 7. Coincidencia ignorando punto o guión inicial (ej: ".Armado del sandwich..." o "- Mila box")
-    const normNoLead = norm.replace(/^[.\s\-_]+/, '');
-    if (normNoLead && normNoLead !== norm) {
-      const byNoLead = products.find(p => this.normalizeForMatch(p.name).replace(/^[.\s\-_]+/, '') === normNoLead);
-      if (byNoLead) return byNoLead;
+    // 8. Coincidencia por prefijo / texto específico (mínimo 6 caracteres)
+    if (norm.length >= 6) {
+      const prefixMatch = targetProducts.find(p => {
+        const pNorm = this.normalizeForMatch(p.name);
+        return pNorm.startsWith(norm) || norm.startsWith(pNorm);
+      });
+      if (prefixMatch) return prefixMatch;
     }
 
-    // 8. Tolerancia a "Armado del sandwich X" vs "Combo Sandw. X"
-    const armadoMatch = norm.match(/^(?:\.armado del sandwich|armado del sandwich)\s+(.+)$/);
-    if (armadoMatch) {
-      const sub = armadoMatch[1].trim();
-      const byArmado = products.find(p => this.normalizeForMatch(p.name).includes(sub));
-      if (byArmado) return byArmado;
+    // 9. Búsqueda por palabras clave múltiples dentro del sector
+    const words = norm.split(/\s+/).filter(w => w.length >= 3 && !['para', 'con', 'del', 'las', 'los', 'por'].includes(w));
+    if (words.length >= 2) {
+      const multiWordMatch = targetProducts.find(p => {
+        const pNorm = this.normalizeForMatch(p.name);
+        return words.every(w => pNorm.includes(w));
+      });
+      if (multiWordMatch) return multiWordMatch;
     }
 
     return null;
   },
 
-  parsePastedText(text) {
+  parsePastedText(text, targetSector = 'catering') {
     if (!text || !text.trim()) {
       return { rows: [], matchedCount: 0, unmatchedCount: 0 };
     }
@@ -1545,6 +1562,7 @@ const App = {
     const parsedRows = [];
     let matchedCount = 0;
     let unmatchedCount = 0;
+    const targetProducts = window.appStore.getProductsBySector(targetSector);
 
     const headerKeywords = ['producto', 'articulo', 'artículo', 'codigo', 'código', 'cant', 'cantidad', 'item', 'detalle', 'descripcion', 'descripción', 'pan'];
 
@@ -1552,14 +1570,10 @@ const App = {
       const trimmed = line.trim();
       if (!trimmed) return;
 
-      // Detectar si la fila es un encabezado: solo si ALGUNA celda es exactamente
-      // una palabra de encabezado (ej: "Producto", "Cantidad", "Artículo") y la fila
-      // no contiene números ni productos reconocibles. (Antes, cualquier fila con la
-      // palabra "pan" — ej: "Pan brioche" — se descartaba por error.)
       const headerCells = trimmed.split(/\t|;/).map(c => this.normalizeForMatch(c));
       const isHeader = headerCells.some(c => headerKeywords.includes(c)) &&
         !headerCells.some(c => /^\d+$/.test(c)) &&
-        !this.findProductMatch(trimmed);
+        !this.findProductMatch(trimmed, targetSector);
       if (isHeader) {
         return; // Omitir encabezados como "Cantidad \t Producto"
       }
@@ -1569,13 +1583,11 @@ const App = {
       if (rawCells.length < 2) rawCells = trimmed.split(';');
       if (rawCells.length < 2) rawCells = trimmed.split(/\s{2,}/);
       if (rawCells.length < 2 && !trimmed.includes('(')) rawCells = trimmed.split(',');
-      // Una sola celda con cantidad al final separada por espacio: "Nombre (22602) 6"
       if (rawCells.length < 2) {
         const tailQty = trimmed.match(/^(.*\S)\s+(\d{1,4})$/);
         if (tailQty) rawCells = [tailQty[1], tailQty[2]];
       }
 
-      // Limpiar comillas exteriores que pone Excel en cada celda
       const cleanCells = rawCells
         .map(c => (c || '').replace(/^["']+|["']+$/g, '').trim())
         .filter(c => c.length > 0);
@@ -1589,105 +1601,36 @@ const App = {
       let productCellIndex = -1;
 
       if (mode === 'qty_prod' && cleanCells.length >= 2) {
-        // Col 1: Cantidad | Col 2: Producto
         rawDesc = cleanCells[1];
-        matchedProduct = this.findProductMatch(rawDesc);
+        matchedProduct = this.findProductMatch(rawDesc, targetSector);
         qty = parseInt(cleanCells[0].replace(/[^\d]/g, ''), 10);
         if (isNaN(qty)) qty = 0;
         if (qty === 0 && cleanCells[0].includes('0')) explicitZero = true;
         productCellIndex = 1;
       } else if (mode === 'prod_qty' && cleanCells.length >= 2) {
-        // Col 1: Producto | Col 2: Cantidad
         rawDesc = cleanCells[0];
-        matchedProduct = this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[1].replace(/[^\d]/g, ''), 10);
-        if (isNaN(qty)) qty = 0;
-        if (qty === 0 && cleanCells[1].includes('0')) explicitZero = true;
-        productCellIndex = 0;
-      } else if (mode === 'code_prod_qty' && cleanCells.length >= 3) {
-        // Col 1: Código | Col 2: Producto | Col 3: Cantidad
-        rawDesc = cleanCells[1];
-        matchedProduct = this.findProductMatch(cleanCells[0]) || this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[2].replace(/[^\d]/g, ''), 10);
-        if (isNaN(qty)) qty = 0;
-        if (qty === 0 && cleanCells[2].includes('0')) explicitZero = true;
-        productCellIndex = 1;
-      } else if (mode === 'qty_code_prod' && cleanCells.length >= 3) {
-        // Col 1: Cantidad | Col 2: Código | Col 3: Producto
-        rawDesc = cleanCells[2];
-        matchedProduct = this.findProductMatch(cleanCells[1]) || this.findProductMatch(rawDesc);
-        qty = parseInt(cleanCells[0].replace(/[^\d]/g, ''), 10);
-        if (isNaN(qty)) qty = 0;
-        if (qty === 0 && cleanCells[0].includes('0')) explicitZero = true;
-        productCellIndex = 2;
-      } else if (mode === 'code_qty' && cleanCells.length >= 2) {
-        // Col 1: Código | Col 2: Cantidad
-        rawDesc = cleanCells[0];
-        matchedProduct = this.findProductMatch(cleanCells[0]);
+        matchedProduct = this.findProductMatch(rawDesc, targetSector);
         qty = parseInt(cleanCells[1].replace(/[^\d]/g, ''), 10);
         if (isNaN(qty)) qty = 0;
         if (qty === 0 && cleanCells[1].includes('0')) explicitZero = true;
         productCellIndex = 0;
       } else {
-        // MODO AUTO-DETECTAR INTELIGENTE (Por defecto)
-        // Heurística 1: [Cantidad, Producto] o [Cantidad, Producto, Pan]
-        // Si celda 0 es un número entero simple y celda 1 contiene letras o código entre paréntesis
-        if (cleanCells.length >= 2 && /^\d{1,5}$/.test(cleanCells[0]) && (/[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(cleanCells[1]) || /\(\d{3,6}\)/.test(cleanCells[1]))) {
-          const match1 = this.findProductMatch(cleanCells[1]);
-          if (match1) {
-            matchedProduct = match1;
-            productCellIndex = 1;
-            rawDesc = cleanCells[1];
-            qty = parseInt(cleanCells[0], 10);
-            if (qty === 0) explicitZero = true;
+        // Auto-detectar: buscar celda que coincida con un producto de la tabla del sector
+        for (let i = 0; i < cleanCells.length; i++) {
+          const match = this.findProductMatch(cleanCells[i], targetSector);
+          if (match) {
+            matchedProduct = match;
+            productCellIndex = i;
+            rawDesc = cleanCells[i];
+            break;
           }
         }
 
-        // Heurística 2: [Producto, Cantidad]
-        if (!matchedProduct && cleanCells.length === 2 && (/[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(cleanCells[0]) || /\(\d{3,6}\)/.test(cleanCells[0])) && /^\d{1,5}$/.test(cleanCells[1])) {
-          const match0 = this.findProductMatch(cleanCells[0]);
-          if (match0) {
-            matchedProduct = match0;
-            productCellIndex = 0;
-            rawDesc = cleanCells[0];
-            qty = parseInt(cleanCells[1], 10);
-            if (qty === 0) explicitZero = true;
-          }
-        }
-
-        // Heurística 3: Búsqueda celda por celda priorizando celdas con texto o códigos
-        if (!matchedProduct) {
-          // Primero celdas con texto descriptivo o código
-          for (let i = 0; i < cleanCells.length; i++) {
-            if (/[a-zA-Z]/.test(cleanCells[i]) || /\(\d{3,6}\)/.test(cleanCells[i])) {
-              const match = this.findProductMatch(cleanCells[i]);
-              if (match) {
-                matchedProduct = match;
-                productCellIndex = i;
-                rawDesc = cleanCells[i];
-                break;
-              }
-            }
-          }
-          // Si aún no se encontró, probar todas las celdas
-          if (!matchedProduct) {
-            for (let i = 0; i < cleanCells.length; i++) {
-              const match = this.findProductMatch(cleanCells[i]);
-              if (match) {
-                matchedProduct = match;
-                productCellIndex = i;
-                rawDesc = cleanCells[i];
-                break;
-              }
-            }
-          }
-        }
-
-        // Si no coincide individualmente, probar pares contiguos (ej: código en celda 0 y nombre en celda 1)
+        // Si no coincidió individualmente, probar pares contiguos (ej: código en celda 0 y nombre en celda 1)
         if (!matchedProduct && cleanCells.length >= 2) {
           for (let i = 0; i < cleanCells.length - 1; i++) {
             const joined = `${cleanCells[i]} ${cleanCells[i + 1]}`;
-            const match = this.findProductMatch(joined);
+            const match = this.findProductMatch(joined, targetSector);
             if (match) {
               matchedProduct = match;
               productCellIndex = i;
@@ -1697,12 +1640,38 @@ const App = {
           }
         }
 
-        // Determinar la cantidad buscando números enteros en las celdas restantes si aún no se determinó
+        // Si coincidió una celda que es puramente numérica pero hay otra celda con la descripción textual
+        if (matchedProduct && /^\d{3,6}$/.test(rawDesc) && cleanCells.length >= 2) {
+          const textCell = cleanCells.find((c, idx) => idx !== productCellIndex && /[a-zA-Z]{3,}/.test(c));
+          if (textCell) {
+            rawDesc = `${rawDesc} - ${textCell}`;
+          }
+        }
+
+        // Si aún no coincidió, probar la línea completa
+        if (!matchedProduct) {
+          const fullMatch = this.findProductMatch(trimmed, targetSector);
+          if (fullMatch) {
+            matchedProduct = fullMatch;
+            rawDesc = trimmed;
+            qty = 1;
+          }
+        }
+
+        // Helper para no confundir una celda de código con una de cantidad
+        const isProductCodeCell = (txt) => {
+          const c = String(txt || '').trim();
+          if (!c) return false;
+          if (matchedProduct && String(matchedProduct.code || '').trim() === c) return true;
+          return targetProducts.some(p => p.code && String(p.code).trim() === c);
+        };
+
+        // Determinar cantidad buscando un número entero en las otras celdas
         if (cleanCells.length >= 2 && qty === 0 && !explicitZero) {
           for (let i = 0; i < cleanCells.length; i++) {
             if (i === productCellIndex) continue;
             const cellTxt = cleanCells[i];
-            if (matchedProduct && matchedProduct.code === cellTxt) continue;
+            if (isProductCodeCell(cellTxt)) continue;
             const numMatch = cellTxt.match(/^\s*(\d+)\s*(?:u|un|unid|unidades)?\s*$/i);
             if (numMatch) {
               const val = parseInt(numMatch[1], 10);
@@ -1721,7 +1690,7 @@ const App = {
             for (let i = 0; i < cleanCells.length; i++) {
               if (i === productCellIndex) continue;
               const cellTxt = cleanCells[i];
-              if (matchedProduct && matchedProduct.code === cellTxt) continue;
+              if (isProductCodeCell(cellTxt)) continue;
               const digits = cellTxt.replace(/[^\d]/g, '');
               if (digits.length > 0 && digits.length <= 4) {
                 const val = parseInt(digits, 10);
@@ -1736,7 +1705,7 @@ const App = {
 
         if (qty === 0 && !explicitZero) {
           const startNum = trimmed.match(/^(\d+)\s+(.+)$/);
-          if (startNum && matchedProduct) {
+          if (startNum && matchedProduct && !isProductCodeCell(startNum[1])) {
             qty = parseInt(startNum[1], 10) || 1;
           } else {
             qty = 1;
@@ -1780,21 +1749,18 @@ const App = {
     const matchedRows = rows.filter(r => r.matched && r.product);
 
     if (matchedRows.length === 0) {
-      alert('No se encontraron productos seleccionados para cargar.');
+      alert('No se encontraron productos reconocidos para cargar.');
       return;
     }
 
     const dayKey = this.state.pastingToDay;
     const duplicateAction = this.pasteDuplicateActionSelect.value; // 'sum' | 'replace'
-    const sectorChoice = this.getRadioValue('pasteSector', 'auto');
+    const sectorChoice = this.getRadioValue('pasteSector', 'catering');
     let addedCount = 0;
 
     matchedRows.forEach(row => {
       const quantity = Math.max(0, parseInt(row.qty, 10) || 0);
-      let targetSector = sectorChoice;
-      if (sectorChoice === 'auto') {
-        targetSector = (row.product && row.product.sector === 'salida') ? 'salida' : 'catering';
-      }
+      const targetSector = sectorChoice;
 
       if (quantity === 0) {
         if (duplicateAction === 'replace') {
@@ -1802,19 +1768,20 @@ const App = {
         }
         return;
       }
+
       const res = window.appStore.addProductToDay(dayKey, row.product.id, quantity, targetSector);
       if (res && res.alreadyExists) {
         if (duplicateAction === 'replace') {
-          res.updateQty(false); // sobrescribir cantidad del sector
+          res.updateQty(false);
         } else {
-          res.updateQty(true);  // sumar cantidad al sector
+          res.updateQty(true);
         }
       }
       addedCount++;
     });
 
     const dayInfo = window.stockCalculator.getDayInfo(dayKey);
-    const label = sectorChoice === 'auto' ? 'sus sectores automáticos' : this.getSectorLabel(sectorChoice);
+    const label = this.getSectorLabel(sectorChoice);
     this.showToast(`¡Se cargaron ${addedCount} producto(s) en ${label} del ${dayInfo.name}!`);
     this.closeModal(this.modalPasteExcel);
   },
@@ -2474,3 +2441,5 @@ const App = {
 };
 
 window.App = App;
+
+

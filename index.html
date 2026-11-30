@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -480,13 +480,25 @@
           <label>2. Sector al que corresponde:</label>
           <div class="sector-toggle" id="dayProductSectorToggle" role="radiogroup">
             <label class="sector-option sector-option-catering">
-              <input type="radio" name="dayProductSector" value="catering">
-              <span>ðŸ½ï¸ Catering</span>
+              <input type="radio" name="dayProductSector" value="catering" checked>
+              <span>🍽️ Catering</span>
             </label>
             <label class="sector-option sector-option-salida">
-              <input type="radio" name="dayProductSector" value="salida" checked>
+              <input type="radio" name="dayProductSector" value="salida">
               <span>🚚 Salida</span>
             </label>
+          </div>
+        </div>
+
+        <!-- Advertencia si el sector del producto no coincide -->
+        <div id="daySectorWarning" class="duplicate-warning-banner" style="display: none; background-color: #fee2e2; border-color: #fca5a5;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+          <div>
+            <strong style="color: #991b1b;">Sector incompatible</strong>
+            <p id="daySectorWarningText" style="margin-top: 0.25rem; color: #b91c1c;"></p>
           </div>
         </div>
 
@@ -852,20 +864,18 @@
         <div class="form-group">
           <label>¿A qué sector corresponde esta planilla?</label>
           <div class="sector-toggle" id="pasteSectorToggle" role="radiogroup">
-            <label class="sector-option sector-option-auto">
-              <input type="radio" name="pasteSector" value="auto" checked>
-              <span>⚡ Automático por Catálogo</span>
-            </label>
             <label class="sector-option sector-option-catering">
-              <input type="radio" name="pasteSector" value="catering">
-              <span>🍽️ Solo Catering</span>
+              <input type="radio" name="pasteSector" value="catering" checked>
+              <span>🍽️ Tabla Catering</span>
             </label>
             <label class="sector-option sector-option-salida">
               <input type="radio" name="pasteSector" value="salida">
-              <span>🚚 Solo Salida</span>
+              <span>🚚 Tabla Salida</span>
             </label>
           </div>
-          <span class="form-hint">Las cantidades pegadas se cargarán en la columna del sector elegido.</span>
+          <div id="pasteSectorValidationHint" class="paste-sector-validation-hint catering">
+            <strong>🔍 Buscando en Tabla Catering:</strong> Se buscará y cargará únicamente entre los productos de Catering. Los productos de Salida (como Planta) están en su propia tabla y no intervienen.
+          </div>
         </div>
         
         <!-- Opciones de importación rápida -->
@@ -917,6 +927,13 @@
             </svg>
             <span id="pasteUnmatchedCount">0</span> Pendientes de asignación
           </div>
+          <div class="summary-badge badge-blocked" id="pasteBlockedBadge" style="display: none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            </svg>
+            <span id="pasteBlockedCount">0</span> Omitidos por pertenecer a Salida
+          </div>
         </div>
 
         <!-- Tabla de Vista Previa en tiempo real -->
@@ -954,8 +971,14 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- Scripts en orden de dependencia -->
-  <script src="js/store.js?v=4.8"></script>
-  <script src="js/calculations.js?v=4.8"></script>
-  <script src="js/app.js?v=4.8"></script>
+  <script src="js/store.js?v=5.7"></script>
+  <script src="js/calculations.js?v=5.7"></script>
+  <script src="js/app.js?v=5.7"></script>
 </body>
 </html>
+
+
+
+
+
+
