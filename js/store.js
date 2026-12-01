@@ -405,7 +405,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_miga",
-                           "qty":  1
+                           "qty":  0.018
                        }
                    ]
     },
@@ -573,7 +573,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_miga",
-                           "qty":  2
+                           "qty":  0.036
                        }
                    ]
     },
@@ -585,7 +585,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_miga",
-                           "qty":  3
+                           "qty":  0.053
                        }
                    ]
     },
@@ -909,7 +909,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_miga",
-                           "qty":  1
+                           "qty":  0.018
                        }
                    ]
     },
@@ -1308,19 +1308,7 @@ const INITIAL_DATA = {
                            "qty":  1
                        }
                    ]
-    },
-    {
-        "sector":  "catering",
-        "id":  "p_130",
-        "code":  "22394",
-        "name":  "Sándwich Vegetariano de Hummus de Remolacha",
-        "recipe":  [
-                       {
-                           "breadId":  "b_sesamo",
-                           "qty":  1
-                       }
-                   ]
-    },
+    },    
     {
         "sector":  "catering",
         "id":  "p_131",
@@ -1415,7 +1403,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_miga",
-                           "qty":  5
+                           "qty":  0.09                           
                        }
                    ]
     },
@@ -1427,7 +1415,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_miga",
-                           "qty":  3
+                           "qty":  0.036
                        }
                    ]
     },
