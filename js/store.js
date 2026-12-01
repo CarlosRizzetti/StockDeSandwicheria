@@ -200,7 +200,7 @@ const INITIAL_DATA = {
         "name":  "PAN, CAJA Y PAPEL SULFITO PARA MILABOX Y SANDW GOURMET (GRANEL) - EVENTO",
         "recipe":  [
                        {
-                           "breadId":  "b_sesamo",
+                           "breadId":  "b_alargado",
                            "qty":  1
                        }
                    ]
