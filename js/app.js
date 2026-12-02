@@ -1443,6 +1443,14 @@ const App = {
     // Solo busca en la tabla de productos del sector indicado
     const targetProducts = window.appStore.getProductsBySector(targetSector);
 
+    // 0. Exclusiones cruzadas por sector antes de evaluar códigos compartidos (2506 / 11660)
+    if (targetSector === 'catering' && norm.includes('planta')) {
+      return null;
+    }
+    if (targetSector === 'salida' && norm.includes('pbt j-q') && !norm.includes('planta')) {
+      return null;
+    }
+
     // 1. Coincidencia prioritaria por código de producto si la celda es solo dígitos
     if (/^\d{3,6}$/.test(cleanRaw)) {
       const byCode = targetProducts.find(p => p.code && String(p.code).trim() === cleanRaw);
@@ -1488,17 +1496,45 @@ const App = {
     const stdMatch = targetProducts.find(p => this.standardizePunctuation(p.name) === std);
     if (stdMatch) return stdMatch;
 
+    // 5b. Coincidencia exacta ignorando puntos sueltos (ej: "SANDW." vs "SANDW") y espacios en "X 2" vs "X2"
+    const cleanDots = (str) => this.standardizePunctuation(str)
+      .replace(/\./g, '')
+      .replace(/\bx\s+(\d+)\b/g, 'x$1')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const dotFree = cleanDots(cleanRaw);
+    const dotFreeMatch = targetProducts.find(p => cleanDots(p.name) === dotFree);
+    if (dotFreeMatch) return dotFreeMatch;
+
     // 6. Reglas específicas para Catering vs Salida (Pebetes vs Planta)
     if (targetSector === 'catering') {
       // Si la descripción menciona "(planta)", pertenece a Salida, NO a Catering
       if (norm.includes('planta')) {
         return null;
       }
-      if (norm.includes('pbt j-q (x2)') || norm.includes('(11660)') || (norm.includes('pbt j-q') && (norm.includes('x2') || norm.includes('doble')))) {
+
+      // 6a. SANDW PBT J-Q-L-T X2 (11662): distinguirlo explícitamente para que nunca caiga en 2506 ni en 11660
+      if (norm.includes('j-q-l-t') || norm.includes('j-q l-t') || (norm.includes('pbt') && norm.includes('11662'))) {
+        const prodJqlt = targetProducts.find(p => String(p.code).trim() === '11662' || p.id === 'p_060');
+        if (prodJqlt) return prodJqlt;
+      }
+
+      // 6b. SANDW. PBT J-Q (X2) DOBLE (Termosellado) (MELI) (22569)
+      if ((norm.includes('pbt j-q') && (norm.includes('doble') || norm.includes('meli') || norm.includes('termosellado'))) || norm.includes('(22569)')) {
+        const prodMeli = targetProducts.find(p => String(p.code).trim() === '22569' || p.id === 'p_098');
+        if (prodMeli) return prodMeli;
+      }
+
+      // 6c. Pebetes J-Q puros (sin L-T / verdura / MELI / doble): diferenciar X2 (11660) vs simple (2506)
+      const isPurePbtJq = /\bpbt\s+j-q(?![-\w]*l|[-\w]*t)/.test(norm) &&
+        !norm.includes('l-t') && !norm.includes('lt') && !norm.includes('verdura') &&
+        !norm.includes('doble') && !norm.includes('meli') && !norm.includes('termosellado');
+
+      if (norm.includes('(11660)') || (isPurePbtJq && /\(?\s*x\s*2\s*\)?/.test(norm))) {
         const prod11660 = targetProducts.find(p => String(p.code).trim() === '11660' || p.id === 'p_199');
         if (prod11660) return prod11660;
       }
-      if (norm.includes('pbt j-q (2506)') || norm.includes('sandw. pbt j-q') || norm.includes('pbt j-q') || norm.includes('(2506)')) {
+      if (norm.includes('(2506)') || (isPurePbtJq && !/\(?\s*x\s*2\s*\)?/.test(norm))) {
         const prod2506 = targetProducts.find(p => String(p.code).trim() === '2506' || p.id === 'p_198');
         if (prod2506) return prod2506;
       }
@@ -1523,18 +1559,38 @@ const App = {
     const getBaseName = (str) => this.normalizeForMatch((str || '').replace(/\([^)]*\)/g, ' '));
     const baseClean = getBaseName(cleanRaw);
     if (baseClean.length >= 5) {
-      const baseMatch = targetProducts.find(p => {
+      // 7a. Primero coincidencia exacta de nombre base (solo si no es ambigua)
+      const exactBaseMatches = targetProducts.filter(p => getBaseName(p.name) === baseClean);
+      if (exactBaseMatches.length === 1) {
+        return exactBaseMatches[0];
+      }
+      // 7b. Coincidencia por prefijo respetando límites de palabra y sin mezclar simple vs doble/x2
+      const isWordPrefix = (longer, shorter) => {
+        if (!longer.startsWith(shorter)) return false;
+        if (longer.length === shorter.length) return true;
+        return longer[shorter.length] === ' ';
+      };
+      const hasDoubleFlag = (s) => /\b(x\s*2|x2u|doble)\b/.test(s);
+      const inputHasDouble = hasDoubleFlag(norm);
+      const basePrefixMatch = targetProducts.find(p => {
         const pBase = getBaseName(p.name);
-        return pBase === baseClean || (pBase.length >= 6 && (pBase.startsWith(baseClean) || baseClean.startsWith(pBase)));
+        if (pBase.length < 6) return false;
+        if (hasDoubleFlag(this.normalizeForMatch(p.name)) !== inputHasDouble) return false;
+        return isWordPrefix(pBase, baseClean) || isWordPrefix(baseClean, pBase);
       });
-      if (baseMatch) return baseMatch;
+      if (basePrefixMatch) return basePrefixMatch;
     }
 
     // 8. Coincidencia por prefijo / texto específico (mínimo 6 caracteres)
+    const hasDoubleFlagGlobal = (s) => /\b(x\s*2|x2u|doble)\b/.test(s);
+    const inputHasDoubleGlobal = hasDoubleFlagGlobal(norm);
     if (norm.length >= 6) {
       const prefixMatch = targetProducts.find(p => {
         const pNorm = this.normalizeForMatch(p.name);
-        return pNorm.startsWith(norm) || norm.startsWith(pNorm);
+        if (hasDoubleFlagGlobal(pNorm) !== inputHasDoubleGlobal) return false;
+        const longer = pNorm.length >= norm.length ? pNorm : norm;
+        const shorter = pNorm.length >= norm.length ? norm : pNorm;
+        return longer.startsWith(shorter) && (longer.length === shorter.length || longer[shorter.length] === ' ');
       });
       if (prefixMatch) return prefixMatch;
     }

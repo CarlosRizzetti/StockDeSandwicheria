@@ -365,7 +365,7 @@ const INITIAL_DATA = {
         "sector":  "catering",
         "id":  "p_037",
         "code":  "22533",
-        "name":  "SAND. PEBETE JAMON Y QUESO 1 UN",
+        "name":  "SAND. PEBETE JAMON Y QUESO 1 UNO (TERMOSELLADO) (MELI)",
         "recipe":  [
                        {
                            "breadId":  "b_pebete",
@@ -377,7 +377,7 @@ const INITIAL_DATA = {
         "sector":  "catering",
         "id":  "p_038",
         "code":  "22541",
-        "name":  "SAND. SUPREMA JQ PAN BIMBO ALARGADO",
+        "name":  "SAND. SUPREMA JQ PAN BIMBO ALARGADO (115 GR LIMPIO) (FRITA)(Termosellado)(MELI)",
         "recipe":  [
                        {
                            "breadId":  "b_bimbo_alargado",
@@ -533,7 +533,7 @@ const INITIAL_DATA = {
         "sector":  "catering",
         "id":  "p_051",
         "code":  "22570",
-        "name":  "SANDW DE MIGA X 5 (MELI TERMOSELLADO)",
+        "name":  "SANDW. MIGA (X 5) CINCO (Termosellado) (MELI)",
         "recipe":  [
                        {
                            "breadId":  "b_miga",
@@ -569,7 +569,7 @@ const INITIAL_DATA = {
         "sector":  "catering",
         "id":  "p_055",
         "code":  "12775",
-        "name":  "SANDW MIGA (X2)",
+        "name":  "SANDW. MIGA x 2 (Termosellado) (MELI)",
         "recipe":  [
                        {
                            "breadId":  "b_miga",
@@ -617,7 +617,7 @@ const INITIAL_DATA = {
         "sector":  "catering",
         "id":  "p_060",
         "code":  "11662",
-        "name":  "SANDW PBT J-Q-L-T X2 (11662)",
+        "name":  "SANDW PBT J-Q-L-T X2",
         "recipe":  [
                        {
                            "breadId":  "b_pebete",
@@ -1492,28 +1492,33 @@ class Store {
     // Asegurar que los productos oficiales de salida siempre estén presentes
     if (Array.isArray(INITIAL_DATA.productsSalida)) {
       INITIAL_DATA.productsSalida.forEach(sp => {
-        const exists = all.some(p => p.id === sp.id || (sp.code && String(p.code || '').trim() === String(sp.code).trim()));
+        const exists = all.some(p =>
+          p.id === sp.id ||
+          (sp.code && p.sector === 'salida' && String(p.code || '').trim() === String(sp.code).trim())
+        );
         if (!exists) {
           all.push(JSON.parse(JSON.stringify(sp)));
         }
       });
     }
 
-    // Asegurar que los productos de catering (p_198 y p_199) siempre estén presentes
+    // Asegurar que los productos clave de catering (p_060, p_098, p_198 y p_199) siempre estén presentes
     if (Array.isArray(INITIAL_DATA.productsCatering)) {
-      const p198 = INITIAL_DATA.productsCatering.find(p => p.id === 'p_198');
-      if (p198 && !all.some(p => p.id === 'p_198' || (p.code === '2506' && p.sector === 'catering'))) {
-        all.push(JSON.parse(JSON.stringify(p198)));
-      }
-      const p199 = INITIAL_DATA.productsCatering.find(p => p.id === 'p_199');
-      if (p199 && !all.some(p => p.id === 'p_199' || (p.code === '11660' && p.sector === 'catering'))) {
-        all.push(JSON.parse(JSON.stringify(p199)));
-      }
+      ['p_060', 'p_098', 'p_198', 'p_199'].forEach(catId => {
+        const officialProd = INITIAL_DATA.productsCatering.find(p => p.id === catId);
+        if (officialProd && !all.some(p =>
+          p.id === catId ||
+          (officialProd.code && p.sector === 'catering' && String(p.code || '').trim() === String(officialProd.code).trim())
+        )) {
+          all.push(JSON.parse(JSON.stringify(officialProd)));
+        }
+      });
     }
 
     all.forEach(p => {
       const code = String(p.code || '').trim();
       const normName = (p.name || '').toLowerCase();
+      const trimmedNormName = normName.replace(/\s+/g, ' ').trim();
 
       // Regla estricta: PEBETE DOBLE DE PALETA Y QUESO (PLANTA) es SOLO Salida (id p_021)
       if (p.id === 'p_021' || (normName.includes('doble') && normName.includes('planta'))) {
@@ -1533,22 +1538,44 @@ class Store {
         return;
       }
 
-      // Regla estricta: SANDW. PBT J-Q (X2) (11660) es SOLO Catering (id p_199)
-      if (p.id === 'p_199' || normName.includes('sandw. pbt j-q (x2)') || (normName.includes('pbt j-q') && (normName.includes('x2') || normName.includes('11660')))) {
-        p.sector = 'catering';
-        p.id = 'p_199';
-        p.name = 'SANDW. PBT J-Q (X2) (11660)';
-        p.code = '11660';
-        return;
-      }
+      // Proteger productos distintos de Catering que también contienen "pbt j-q" en su nombre:
+      // - p_060: SANDW PBT J-Q-L-T X2 (11662)
+      // - p_098: SANDW. PBT J-Q (X2) DOBLE (Termosellado) (MELI) (22569)
+      const isDistinctPbtJq =
+        p.id === 'p_060' || code === '11662' || trimmedNormName.includes('j-q-l-t') ||
+        p.id === 'p_098' || code === '22569' || trimmedNormName.includes('meli') || trimmedNormName.includes('termosellado') ||
+        (trimmedNormName.includes('pbt j-q') && trimmedNormName.includes('doble'));
 
-      // Regla estricta del usuario: SANDW. PBT J-Q (2506) es SOLO Catering (id p_198)
-      if (p.id === 'p_198' || normName.includes('sandw. pbt j-q (2506)') || (normName.includes('pbt j-q') && !normName.includes('x2') && !normName.includes('planta'))) {
-        p.sector = 'catering';
-        p.id = 'p_198';
-        p.name = 'SANDW. PBT J-Q (2506)';
-        p.code = '2506';
-        return;
+      if (!isDistinctPbtJq) {
+        // Regla estricta: SANDW. PBT J-Q (X2) (11660) es SOLO Catering (id p_199)
+        if (
+          p.id === 'p_199' ||
+          (code === '11660' && p.sector !== 'salida' && !trimmedNormName.includes('planta')) ||
+          trimmedNormName === 'sandw. pbt j-q (x2) (11660)' ||
+          trimmedNormName === 'sandw. pbt j-q (x2)' ||
+          trimmedNormName === 'sandw pbt j-q (x2)'
+        ) {
+          p.sector = 'catering';
+          p.id = 'p_199';
+          p.name = 'SANDW. PBT J-Q (X2) (11660)';
+          p.code = '11660';
+          return;
+        }
+
+        // Regla estricta del usuario: SANDW. PBT J-Q (2506) es SOLO Catering (id p_198)
+        if (
+          p.id === 'p_198' ||
+          (code === '2506' && p.sector !== 'salida' && !trimmedNormName.includes('planta')) ||
+          trimmedNormName === 'sandw. pbt j-q (2506)' ||
+          trimmedNormName === 'sandw. pbt j-q' ||
+          trimmedNormName === 'sandw pbt j-q'
+        ) {
+          p.sector = 'catering';
+          p.id = 'p_198';
+          p.name = 'SANDW. PBT J-Q (2506)';
+          p.code = '2506';
+          return;
+        }
       }
 
       if (salidaCodes.has(code) || salidaIds.has(p.id)) {
@@ -1701,11 +1728,16 @@ class Store {
 
     official.forEach(op => {
       const officialCode = String(op.code || '').trim();
+      const officialSector = op.sector || 'catering';
       let stored = null;
 
-      // 1. Buscar primero por código oficial exacto
+      // 1. Buscar primero por código oficial exacto dentro del mismo sector
+      // (evita que códigos compartidos entre Catering y Salida como 2506 y 11660 se sobrescriban)
       if (officialCode) {
-        stored = dataObj.products.find(p => String(p.code || '').trim() === officialCode);
+        stored = dataObj.products.find(p =>
+          String(p.code || '').trim() === officialCode &&
+          (p.sector || 'catering') === officialSector
+        );
       }
 
       // 2. Si no se encontró por código, buscar por ID
