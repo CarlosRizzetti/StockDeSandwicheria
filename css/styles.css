@@ -1769,6 +1769,7 @@ body {
   .btn,
   .btn-icon-only,
   .btn-inline-edit,
+  .btn-paste-col-header,
   .print-card-checkbox-label,
   .modal-overlay,
   .toast-container,
@@ -1837,22 +1838,36 @@ body {
 
   .day-card-split-body {
     display: grid !important;
-    grid-template-columns: 1.15fr 0.85fr !important;
-    gap: 12px !important;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr) !important;
+    gap: 10px !important;
     padding: 8px 10px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   .day-products-panel {
+    min-width: 0 !important;
+    width: 100% !important;
     border-right: 1px solid #cbd5e1 !important;
     border-bottom: none !important;
-    padding-right: 12px !important;
+    padding-right: 10px !important;
     padding-bottom: 0 !important;
+    box-sizing: border-box !important;
   }
 
   .day-stock-panel {
+    min-width: 0 !important;
+    width: 100% !important;
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .day-card .table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
   }
 
   .day-panel-subheading {
@@ -1945,25 +1960,116 @@ body {
     display: none !important;
   }
 
-  /* Columnas de Catering / Salida angostas en la hoja impresa */
+  /* Tabla de productos del día: layout fijo para que Catering y Salida nunca se desborden */
+  .day-products-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 8.5pt !important;
+  }
+
+  .day-products-table th,
+  .day-products-table td {
+    padding: 4px 5px !important;
+    box-sizing: border-box !important;
+  }
+
+  .day-products-table th:first-child,
+  .day-products-table td:first-child {
+    width: auto !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+  }
+
+  .day-products-table .prod-name-cell {
+    font-size: 8.5pt !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .day-products-table .prod-recipe-hint {
+    font-size: 7.2pt !important;
+    line-height: 1.15 !important;
+    flex-wrap: wrap !important;
+  }
+
+  /* Columnas de Catering / Salida contenidas y centradas en la hoja impresa */
   .day-products-table th.col-qty,
   .day-products-table td.col-qty {
-    width: 70px !important;
-    min-width: 70px !important;
-    max-width: 70px !important;
+    width: 56px !important;
+    min-width: 0 !important;
+    max-width: 56px !important;
     text-align: center !important;
-    padding: 6px 4px !important;
+    padding: 4px 2px !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    font-size: 7.5pt !important;
+    letter-spacing: 0 !important;
   }
 
-  .day-products-table .qty-stepper {
-    justify-content: center !important;
-    width: 100% !important;
+  .day-products-table th.col-qty-catering,
+  .day-products-table td.col-qty-catering {
+    width: 60px !important;
+    max-width: 60px !important;
   }
 
-  .day-products-table .qty-stepper .qty-input {
+  .day-products-table th.col-qty-salida,
+  .day-products-table td.col-qty-salida {
+    width: 50px !important;
+    max-width: 50px !important;
+  }
+
+  /* Asegurar que la tabla de panes requeridos también encaje sin desbordarse */
+  .day-stock-table {
     width: 100% !important;
-    text-align: center !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    font-size: 8pt !important;
+  }
+
+  .day-stock-table th,
+  .day-stock-table td {
+    padding: 4px 3px !important;
+    font-size: 7.5pt !important;
+    box-sizing: border-box !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+  }
+
+  .day-stock-table th {
+    font-size: 7pt !important;
+    letter-spacing: 0 !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+
+  .day-stock-table th:nth-child(1),
+  .day-stock-table td:nth-child(1) {
+    width: 31% !important;
+  }
+
+  .day-stock-table th:nth-child(2),
+  .day-stock-table td:nth-child(2) {
+    width: 22% !important;
+  }
+
+  .day-stock-table th:nth-child(3),
+  .day-stock-table td:nth-child(3) {
+    width: 19% !important;
+  }
+
+  .day-stock-table th:nth-child(4),
+  .day-stock-table td:nth-child(4) {
+    width: 28% !important;
+  }
+
+  .day-stock-table .badge-status {
+    font-size: 7.2pt !important;
+    padding: 1px 4px !important;
+    white-space: nowrap !important;
   }
 
   /* Asegurar que la columna Stock Restante se imprima */
@@ -1976,6 +2082,8 @@ body {
   .qty-stepper {
     border: none !important;
     background: transparent !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
   .qty-stepper .qty-btn {
     display: none !important;
@@ -1983,11 +2091,38 @@ body {
   .qty-stepper .qty-input {
     border: none !important;
     background: transparent !important;
-    font-size: 10.5pt !important;
+    font-size: 9.5pt !important;
     font-weight: 700 !important;
     width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
     text-align: left !important;
     padding: 0 !important;
+    margin: 0 !important;
+    appearance: textfield !important;
+    -moz-appearance: textfield !important;
+    -webkit-appearance: none !important;
+  }
+  .qty-stepper .qty-input::-webkit-outer-spin-button,
+  .qty-stepper .qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+  }
+
+  .day-products-table .qty-stepper {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .day-products-table .qty-stepper .qty-input {
+    width: 100% !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    font-size: 9pt !important;
   }
 
   /* Fila de métricas en la tabla de stock */

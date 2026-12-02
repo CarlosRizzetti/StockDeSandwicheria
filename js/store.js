@@ -417,7 +417,7 @@ const INITIAL_DATA = {
         "recipe":  [
                        {
                            "breadId":  "b_bagel",
-                           "qty":  1
+                           "qty":  2                           
                        }
                    ]
     },
